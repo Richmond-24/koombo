@@ -16,7 +16,7 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE ||
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://unimart-backend-2.onrender.com")
+  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://koombo-back.onrender.com")
 ).replace(/\/+$/, "").replace(/\/api$/i, "");
 
 // Define the new Teal Blue theme color for consistency
@@ -192,7 +192,7 @@ const Icons = {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M7 17 17 7" />
+      <path d="M7 17L17 7" />
       <path d="M7 7h10v10" />
     </svg>
   ),
@@ -2060,7 +2060,7 @@ function StepItem({
           {body}
         </p>
 
-        <div className="mt-3 sm:mt-4 rounded-2xl border border-[#E2E6EC] bg-[#F7F9FB] px-4 py-3 text-base leading-relaxed text-[#12161C] whitespace-pre-line break-words">
+        <div className="mt-3 sm:mt-4 rounded-2xl border border-[#E2E6EC] bg-[#F7F9FB] px-4 py-3 text-base leading-relaxed text-[#12161C
           {example}
         </div>
       </div>

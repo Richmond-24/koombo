@@ -7,8 +7,8 @@ import KoomboFooter from '../../components/Footer';
 /* ---------- PROGRAM SETTINGS ---------- */
 const COMMISSION_RATE = 3;
 const CURRENCY = 'GH₵';
-const SIGNUP_HREF = '/about/connectors/signup';
-const LOGIN_HREF = '/about/connectors/signin';
+const SIGNUP_HREF = '/lister/connectors/signup';
+const LOGIN_HREF = '/lister/connectors/signin';
 
 /* ---------- LOCAL ASSETS ---------- */
 const IMG = {

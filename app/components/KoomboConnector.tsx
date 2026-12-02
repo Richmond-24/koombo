@@ -558,12 +558,12 @@ function StepShareVisual() {
 
   return (
     <div ref={ref} className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         {apps.map((a, i) => (
           <span
             key={a.l}
             style={{ backgroundColor: a.c, transitionDelay: `${i * 110}ms` }}
-            className={`flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold text-white transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
               inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
             }`}
           >
@@ -575,7 +575,7 @@ function StepShareVisual() {
 
       <div
         style={{ transitionDelay: '600ms' }}
-        className={`ml-auto mt-3 w-fit max-w-[86%] origin-bottom-right rounded-2xl rounded-tr-md bg-[#DCF8C6] px-3.5 py-2.5 text-[13px] leading-5 text-[#18181B] transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${
+        className={`ml-auto mt-3 w-fit max-w-[92%] origin-bottom-right rounded-2xl rounded-tr-md bg-[#DCF8C6] px-3.5 py-2.5 text-[13px] leading-5 text-[#18181B] [overflow-wrap:anywhere] transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${
           inView ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-90 opacity-0'
         }`}
       >
@@ -590,12 +590,12 @@ function StepPaidVisual() {
 
   return (
     <div ref={ref} className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
-      <div className="flex items-center justify-between">
+      <div className="grid grid-cols-7 gap-1.5">
         {DAYS.map((d, i) => (
           <span
             key={i}
             style={{ transitionDelay: `${i * 110}ms` }}
-            className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold transition-all duration-500 ${
+            className={`mx-auto flex aspect-square w-full max-w-8 items-center justify-center rounded-full text-[11px] font-bold transition-all duration-500 ${
               inView ? 'bg-[#5B21B6] text-white' : 'bg-[#F4F4F5] text-[#A1A1AA]'
             }`}
           >
@@ -604,14 +604,14 @@ function StepPaidVisual() {
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-between border-t border-[#F1F1F3] pt-3">
-        <div>
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#F1F1F3] pt-3">
+        <div className="min-w-0">
           <p className="text-[12px] font-semibold text-[#71717A]">Weekly payout</p>
           <p className="text-[20px] font-extrabold tracking-[-0.02em] text-[#18181B] tabular-nums">GH₵ 245.00</p>
         </div>
         <span
           style={{ transitionDelay: '950ms' }}
-          className={`flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1.5 text-[12px] font-bold text-[#15803D] transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+          className={`flex shrink-0 items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1.5 text-[12px] font-bold text-[#15803D] transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
             inView ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
           }`}
         >
@@ -789,19 +789,20 @@ export default function KoomboConnector({
       </div>
 
       <div
-        className={`relative mx-auto flex w-full max-w-[1280px] flex-col px-4 pb-14 sm:px-6 sm:pb-20 sm:pt-16 md:pb-24 lg:px-8 lg:pt-20 ${
+        className={`relative mx-auto flex w-full max-w-[1280px] flex-col px-4 sm:px-6 sm:pt-16 lg:px-8 lg:pt-20 ${
           onBack ? 'pt-[4.75rem]' : 'pt-10'
         }`}
+        style={{ paddingBottom: 'max(3.5rem, calc(env(safe-area-inset-bottom) + 2rem))' }}
       >
         {/* ------------------------------ HERO ------------------------------ */}
         <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
           <div className="min-w-0 text-left">
             <p
-              className="kc-rise inline-flex min-h-[5rem] max-w-full items-center gap-3 text-balance rounded-full border-2 border-[#C4B5FD] bg-white py-4 pl-4 pr-7 text-[1.55rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-[#5B21B6] shadow-[0_16px_34px_-16px_rgba(91,33,182,0.55)] min-[400px]:text-[1.7rem] sm:min-h-[7rem] sm:gap-5 sm:py-6 sm:pl-6 sm:pr-12 sm:text-[2.5rem]"
+              className="kc-rise inline-flex max-w-full items-center gap-2.5 rounded-full border-2 border-[#C4B5FD] bg-white py-2.5 pl-2.5 pr-5 text-[1rem] font-extrabold leading-tight tracking-[-0.02em] text-[#5B21B6] shadow-[0_16px_34px_-16px_rgba(91,33,182,0.55)] min-[400px]:text-[1.15rem] sm:min-h-[7rem] sm:gap-5 sm:py-6 sm:pl-6 sm:pr-12 sm:text-[2.5rem] sm:leading-[1.12] sm:tracking-[-0.03em]"
               style={{ animationDelay: '.05s' }}
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#5B21B6] text-white sm:h-16 sm:w-16">
-                <IconCoin className="h-7 w-7 sm:h-9 sm:w-9" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5B21B6] text-white sm:h-16 sm:w-16">
+                <IconCoin className="h-5 w-5 sm:h-9 sm:w-9" />
               </span>
               Introducing Koombo Connectors
             </p>
@@ -857,7 +858,7 @@ export default function KoomboConnector({
             </p>
           </div>
 
-          <div ref={stepsRef} className="relative" style={{ '--line': 0, '--track-h': '0px' } as React.CSSProperties}>
+          <div ref={stepsRef} className="relative min-w-0" style={{ '--line': 0, '--track-h': '0px' } as React.CSSProperties}>
             <div aria-hidden="true" className="absolute left-[19px] top-5 w-[2px] rounded-full bg-[#E4E4E7]" style={{ height: 'var(--track-h)' }} />
             <div
               aria-hidden="true"
@@ -869,7 +870,7 @@ export default function KoomboConnector({
               {STEPS.map((s, i) => {
                 const on = active > i;
                 return (
-                  <li key={s.title} className="relative pb-12 pl-14 last:pb-0 sm:pl-16">
+                  <li key={s.title} className="relative min-w-0 pb-12 pl-14 last:pb-0 sm:pl-16">
                     <span
                       ref={(el) => {
                         dotRefs.current[i] = el;

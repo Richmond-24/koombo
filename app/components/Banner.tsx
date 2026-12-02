@@ -1182,10 +1182,6 @@ export default function KoomboStart() {
                 head.inView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
               }`}
             >
-              <a href={WEB_APP_URL} className={`${HARD_BTN} group w-full bg-[#5B21B6] text-white sm:w-auto`}>
-                Start shopping
-                <Arrow className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </a>
               <a href="/lister" className={`${HARD_BTN} w-full bg-white sm:w-auto`}>
                 Start selling
               </a>

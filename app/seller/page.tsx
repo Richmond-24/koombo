@@ -29,7 +29,8 @@ export default function SellerEntryPage() {
 	return (
 		<>
 			<SiteHeader />
-			<main className="relative min-h-dvh overflow-x-hidden bg-[#35106F] pt-[104px] text-[#111111] sm:pt-[108px] lg:bg-[#F3EDFC] lg:px-6 lg:pb-8 lg:pt-32">
+			{/* Mobile: no top padding, so the photo runs up under the fixed header. Desktop keeps the card layout. */}
+			<main className="relative min-h-dvh overflow-x-hidden bg-white pt-0 text-[#111111] lg:bg-[#F3EDFC] lg:px-6 lg:pb-8 lg:pt-32">
 				<style>{`
         @keyframes k-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
         @keyframes k-sheet { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
@@ -72,20 +73,20 @@ export default function SellerEntryPage() {
         }
       `}</style>
 
-				<div className="relative mx-auto flex min-h-[calc(100dvh-104px)] w-full max-w-6xl items-center 2xl:max-w-7xl sm:min-h-[calc(100dvh-108px)] lg:min-h-[calc(100dvh-160px)]">
-					<section className="flex min-h-[calc(100dvh-104px)] w-full flex-col overflow-hidden bg-white sm:min-h-[calc(100dvh-108px)] lg:grid lg:min-h-[calc(100dvh-160px)] lg:grid-cols-[1.05fr_1fr] lg:rounded-4xl lg:shadow-[0_30px_90px_-30px_rgba(53,16,111,.45)] lg:ring-1 lg:ring-[#35106F]/5">
-						{/* IMAGE PANEL (top on mobile, right on desktop) */}
-						<div className="relative order-1 h-[54dvh] min-h-[400px] max-h-[560px] overflow-hidden bg-[#35106F] sm:h-[58dvh] sm:max-h-[620px] lg:order-2 lg:h-auto lg:max-h-none lg:min-h-0">
+				<div className="relative mx-auto flex min-h-dvh w-full max-w-6xl items-center 2xl:max-w-7xl lg:min-h-[calc(100dvh-160px)]">
+					<section className="flex min-h-dvh w-full flex-col overflow-hidden bg-white lg:grid lg:min-h-[calc(100dvh-160px)] lg:grid-cols-[1.05fr_1fr] lg:rounded-4xl lg:shadow-[0_30px_90px_-30px_rgba(53,16,111,.45)] lg:ring-1 lg:ring-[#35106F]/5">
+						{/* IMAGE PANEL (top on mobile, right on desktop). On mobile it is taller by the header height so it covers the top edge. */}
+						<div className="relative order-1 h-[calc(50dvh+104px)] min-h-[470px] max-h-[640px] overflow-hidden bg-[#35106F] sm:h-[calc(52dvh+108px)] sm:max-h-[700px] lg:order-2 lg:h-auto lg:max-h-none lg:min-h-0">
 							<img
 								src="/44.jpg"
 								alt="Koombo seller in their shop"
-								className="k-zoom absolute inset-0 h-full w-full object-cover"
+								className="k-zoom absolute inset-0 h-full w-full object-cover object-[center_25%]"
 							/>
 							<div className="absolute inset-0 bg-gradient-to-t from-[#35106F]/95 via-[#35106F]/35 to-[#35106F]/20" />
 							<div className="absolute inset-0 bg-gradient-to-b from-[#35106F]/60 via-transparent to-transparent lg:hidden" />
 
-							{/* mobile-only top bar */}
-							<div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))] lg:hidden">
+							{/* mobile-only top bar (sits just below the fixed site header) */}
+							<div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 pt-[88px] sm:pt-[92px] lg:hidden">
 								<Link
 									href="/"
 									className="k-rise inline-flex items-center gap-2 rounded-full bg-white/15 py-1.5 pl-1.5 pr-4 text-sm font-semibold text-white ring-1 ring-white/30 backdrop-blur transition active:scale-95"
@@ -100,47 +101,42 @@ export default function SellerEntryPage() {
 								</span>
 							</div>
 
-							{/* connecting lines: mobile */}
-							<svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full lg:hidden" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
-								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M26 27 C 26 36, 50 34, 50 44" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
-								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M74 36 C 74 41, 50 39, 50 44" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
-							</svg>
-							{/* connecting lines: desktop */}
+							{/* connecting lines: desktop only (the WhatsApp and Telegram cards are hidden on mobile) */}
 							<svg aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
 								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M26 17 C 26 30, 50 26, 50 38" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
 								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M74 25 C 74 33, 50 30, 50 38" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
 							</svg>
 
-							{/* WhatsApp */}
-							<div className="k-pop absolute left-[4%] top-[14%] w-[45%] max-w-[220px] lg:top-[4%] lg:w-[48%]" style={{ animationDelay: '.7s' }}>
-								<div className="k-float flex items-center gap-2.5 rounded-2xl bg-white p-2.5 shadow-xl sm:gap-3 sm:p-3">
-									<span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#25D366] sm:h-10 sm:w-10">
+							{/* WhatsApp (desktop only) */}
+							<div className="k-pop absolute left-[4%] top-[4%] hidden w-[48%] max-w-[220px] lg:block" style={{ animationDelay: '.7s' }}>
+								<div className="k-float flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xl">
+									<span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#25D366]">
 										<WhatsAppIcon />
 										<span className="k-ping absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#25D366]" />
 									</span>
 									<div className="min-w-0">
-										<p className="truncate text-[13px] font-bold text-[#111111] sm:text-sm">WhatsApp</p>
-										<p className="text-[11px] leading-4 text-[#5B5266] sm:text-xs">Chat with buyers</p>
+										<p className="truncate text-sm font-bold text-[#111111]">WhatsApp</p>
+										<p className="text-xs leading-4 text-[#5B5266]">Chat with buyers</p>
 									</div>
 								</div>
 							</div>
 
-							{/* Telegram */}
-							<div className="k-pop absolute right-[4%] top-[23%] w-[45%] max-w-[220px] lg:top-[13%] lg:w-[48%]" style={{ animationDelay: '.9s' }}>
-								<div className="k-float flex items-center gap-2.5 rounded-2xl bg-white p-2.5 shadow-xl [animation-delay:-2.5s] sm:gap-3 sm:p-3">
-									<span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#229ED9] sm:h-10 sm:w-10">
+							{/* Telegram (desktop only) */}
+							<div className="k-pop absolute right-[4%] top-[13%] hidden w-[48%] max-w-[220px] lg:block" style={{ animationDelay: '.9s' }}>
+								<div className="k-float flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xl [animation-delay:-2.5s]">
+									<span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#229ED9]">
 										<span className="k-notif grid place-items-center"><TelegramIcon /></span>
 										<span className="k-ping absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#229ED9]" />
 									</span>
 									<div className="min-w-0">
-										<p className="truncate text-[13px] font-bold text-[#111111] sm:text-sm">Telegram</p>
-										<p className="text-[11px] leading-4 text-[#5B5266] sm:text-xs">Real-time order alerts</p>
+										<p className="truncate text-sm font-bold text-[#111111]">Telegram</p>
+										<p className="text-xs leading-4 text-[#5B5266]">Real-time order alerts</p>
 									</div>
 								</div>
 							</div>
 
 							{/* Shuri AI listing card */}
-							<div className="k-pop absolute left-1/2 top-[43%] w-[88%] max-w-[330px] -translate-x-1/2 lg:top-[38%] lg:w-[86%]" style={{ animationDelay: '1.1s' }}>
+							<div className="k-pop absolute left-1/2 top-[150px] w-[88%] max-w-[330px] -translate-x-1/2 sm:top-[156px] lg:top-[38%] lg:w-[86%]" style={{ animationDelay: '1.1s' }}>
 								<div className="rounded-3xl border border-white/60 bg-white/95 p-3.5 shadow-2xl backdrop-blur sm:p-4">
 									<div className="flex items-center gap-3">
 										<span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#5420A8] text-xs font-black text-white">AI</span>
@@ -174,7 +170,7 @@ export default function SellerEntryPage() {
 						</div>
 
 						{/* CONTENT (bottom sheet on mobile, left column on desktop) */}
-						<div className="k-sheet relative z-10 order-2 flex flex-1 flex-col justify-center rounded-t-4xl bg-white px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-5 shadow-[0_-20px_50px_-20px_rgba(53,16,111,.35)] sm:px-10 lg:order-1 lg:mt-0 lg:rounded-none lg:px-10 lg:py-12 lg:shadow-none xl:px-14">
+						<div className="k-sheet relative z-10 order-2 -mt-7 flex flex-1 flex-col justify-center rounded-t-4xl bg-white px-5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-5 shadow-[0_-20px_50px_-20px_rgba(53,16,111,.35)] sm:px-10 lg:order-1 lg:mt-0 lg:rounded-none lg:px-10 lg:py-12 lg:shadow-none xl:px-14">
 							<span aria-hidden className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-[#35106F]/15 lg:hidden" />
 
 							<Link
@@ -234,7 +230,11 @@ export default function SellerEntryPage() {
 					</section>
 				</div>
 			</main>
-			<KoomboFooter />
+
+			{/* Footer: hidden on phones and tablets, shown from lg up */}
+			<div className="hidden lg:block">
+				<KoomboFooter />
+			</div>
 		</>
 	);
 }

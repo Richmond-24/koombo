@@ -32,20 +32,26 @@
   font-display: swap;
 }
 
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
 @theme {
-  --font-display: 'Lufga', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-  --font-body: 'Lufga', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'General Sans', 'DM Sans', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
 }
 
 :root {
-  --font-lufga: 'Lufga', 'Inter', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'General Sans', 'DM Sans', 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
 }
 
 html,
 body,
 body * {
-  font-family: var(--font-lufga) !important;
+  font-family: var(--font-body) !important;
 }
+
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading) !important; font-weight: 600; }
+button, [role="button"], input[type="button"], input[type="submit"] { font-family: var(--font-heading) !important; font-weight: 500; }
 
 body {
   letter-spacing: -0.01em;
@@ -86,8 +92,8 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-lufga);
-  font-weight: 900;
+  font-family: var(--font-heading);
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.05em;
   margin: 0 0 0.75em;

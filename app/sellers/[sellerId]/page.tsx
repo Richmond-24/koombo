@@ -16,7 +16,7 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE ||
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://unimart-backend-2.onrender.com")
+  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://koombo-back.onrender.com")
 ).replace(/\/+$/, "").replace(/\/api$/i, "");
 
 const MARKETPLACE_HREF = process.env.NEXT_PUBLIC_WEBAPP_URL || "https://koombo.app";
@@ -1590,7 +1590,7 @@ function MobileDrawer({
                   <Icon d={tab.d} size={22} stroke={active ? 2.3 : 1.9} />
                 </span>
                 <span className="flex-1">{tab.label}</span>
-                {tab.id === "messages" && unread > 0 && (
+                {tab.id === "messages" && unread > 0 && !active && (
                   <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#6B3DF5] px-1.5 text-[11px] font-bold leading-none text-white">
                     {unread > 9 ? "9+" : unread}
                   </span>

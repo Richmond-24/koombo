@@ -539,8 +539,8 @@ export default function AboutPage() {
       <SiteHeader />
 
       {/* ================= HERO ================= */}
-      <section className="relative pt-[100px] sm:pt-[110px]">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:gap-14 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1.2fr_.8fr] lg:px-12 lg:pb-24 lg:pt-20">
+      <section className="relative">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-4 sm:gap-14 sm:px-8 sm:pb-20 sm:pt-8 lg:grid-cols-[1.2fr_.8fr] lg:px-12 lg:pb-24 lg:pt-10">
           <div
             className="relative z-10"
             style={{

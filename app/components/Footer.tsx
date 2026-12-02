@@ -208,14 +208,12 @@ export default function KoomboFooter() {
                 src="/re.png"
                 alt=""
                 aria-hidden="true"
-                className="h-11 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-12"
+                className="h-14 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-16"
               />
-              <span className="kb-footer-lufga -ml-0.5 whitespace-nowrap text-[44px] font-black leading-none tracking-[-0.04em] text-white sm:text-[52px]">
+                <span className="kb-footer-lufga -ml-0.5 whitespace-nowrap text-[50px] font-black leading-none tracking-[-0.04em] text-white sm:text-[60px]">
                 Koombo
               </span>
             </a>
-
-            <p className="mt-3 text-lg font-bold italic text-teal-300">Find what you want and more</p>
 
             <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/75">
               Discover authentic products, follow trusted sellers, and shop the way your community does: live,

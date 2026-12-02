@@ -105,7 +105,7 @@ function SetupTag({ className = '' }: { className?: string }) {
   );
 }
 
-/* Compact pill used on mobile (one row of three, wraps cleanly on narrow phones) */
+/* Compact pill used on mobile */
 function MobileChip({
   icon,
   iconBg,
@@ -306,7 +306,7 @@ export default function SellerGateway() {
 
         {/* ============================ MOBILE / TABLET (below lg) ============================ */}
         <div className="lg:hidden">
-          <section className="relative isolate overflow-hidden bg-[#2E1065] px-5 pb-16 pt-[104px] text-white sm:px-10 sm:pt-[120px]">
+          <section className="relative isolate overflow-hidden bg-[#2E1065] px-5 pb-14 pt-[88px] text-white sm:px-10 sm:pt-[110px]">
             <img
               src={hero(800, 1000)}
               srcSet={`${hero(480, 600)} 480w, ${hero(800, 1000)} 800w, ${hero(1200, 1500)} 1200w`}
@@ -325,25 +325,23 @@ export default function SellerGateway() {
             <div className="mx-auto w-full max-w-md md:max-w-lg">
               <SetupTag className="animate-fade-up" />
 
-              <h2 className="font-lufga mt-4 text-[2.25rem] font-black leading-[1.05] tracking-[-0.03em] min-[400px]:text-[2.5rem] sm:text-5xl">
+              <h2 className="font-lufga mt-4 text-[2rem] font-black leading-[1.05] tracking-[-0.03em] min-[400px]:text-[2.25rem] sm:text-5xl">
                 <span className="word-mask"><span style={{ animationDelay: '.15s' }}>List smarter.</span></span>
                 <span className="word-mask"><span style={{ animationDelay: '.3s' }}>Sell faster.</span></span>
               </h2>
 
-              <p className="animate-fade-up delay-400 mt-3 max-w-[22rem] text-[15px] leading-6 text-white/90 sm:max-w-md sm:text-base">
+              <p className="animate-fade-up delay-400 mt-3 max-w-[22rem] text-sm leading-6 text-white/90 sm:max-w-md sm:text-base">
                 Create listings with Shuri AI and get orders and messages straight on Telegram and WhatsApp.
               </p>
 
-              <div className="animate-fade-up delay-500 mt-5 flex flex-wrap gap-2">
+              <div className="animate-fade-up delay-500 mt-5">
                 <MobileChip icon={<SparklesIcon className="h-4 w-4" />} iconBg="bg-[#6B21A8]" label="Shuri AI listings" />
-                <MobileChip icon={<TelegramIcon className="h-4 w-4" />} iconBg="bg-[#0088cc]" label="Telegram orders" />
-                <MobileChip icon={<WhatsAppIcon className="h-4 w-4" />} iconBg="bg-[#25D366]" label="WhatsApp messages" />
               </div>
             </div>
           </section>
 
           {/* Form sheet overlapping the hero */}
-          <section className="animate-sheet-up relative -mt-8 rounded-t-[28px] bg-white px-5 pb-10 pt-3 shadow-[0_-18px_40px_-20px_rgba(20,8,50,0.45)] sm:px-8">
+          <section className="animate-sheet-up relative -mt-8 rounded-t-[28px] bg-white px-5 pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] pt-3 shadow-[0_-18px_40px_-20px_rgba(20,8,50,0.45)] sm:px-8">
             <div className="mx-auto w-full max-w-md md:max-w-lg">
               <span aria-hidden className="mx-auto mb-5 block h-1.5 w-10 rounded-full bg-[#E4DFF0]" />
 

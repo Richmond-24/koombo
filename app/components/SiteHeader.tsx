@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Gift, Home, Info, LogIn, LogOut, Menu, Phone, Play, Store, User, UserPlus, Users, X } from 'lucide-react';
+import { Home, Info, LogIn, LogOut, Menu, Phone, Store, User, UserPlus, Users, X } from 'lucide-react';
 import { AUTH_COMPLETED_KEY, openAuthPopup } from '../../lib/auth-popup';
 
 const navLinks = [
@@ -122,57 +122,6 @@ export default function SiteHeader({
   return (
     <>
       <div className="fixed inset-x-0 top-0 z-[100]">
-      {/* PROMO BANNER: deep dark gray, slim, with a soft shimmer, gift chip and a "List now" pill */}
-      <div className="kb-promo relative h-[30px] overflow-hidden bg-[#18181B] sm:h-[36px]">
-        {/* soft neutral glow on both sides */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(60% 140% at 0% 50%, rgba(255,255,255,.07) 0%, transparent 70%), radial-gradient(60% 140% at 100% 50%, rgba(255,255,255,.07) 0%, transparent 70%)',
-          }}
-        />
-        {/* hairline at the bottom to separate it from the header */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-white/10" />
-        {/* moving shine */}
-        <div aria-hidden="true" className="kb-shine pointer-events-none absolute inset-y-0 w-1/3" />
-
-        <Link
-          href={promoHref}
-          aria-label="Free flyer when you list your business today. List now"
-          className="group relative mx-auto flex h-full max-w-[1400px] items-center justify-center gap-2 px-3 text-white sm:gap-3 sm:px-6 lg:px-10"
-        >
-          {/* gift chip (teal blue) */}
-          <span className="kb-wiggle flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#0E8FA8] shadow-[0_0_0_3px_rgba(255,255,255,.08)] sm:h-[22px] sm:w-[22px]">
-            <Gift className="h-[10px] w-[10px] sm:h-3 sm:w-3" strokeWidth={2.4} aria-hidden="true" />
-          </span>
-
-          {/* FREE tag */}
-          <span className="shrink-0 rounded-[5px] bg-white px-1.5 py-[1px] text-[10px] font-black uppercase leading-[14px] tracking-[0.08em] text-[#18181B] sm:text-[11px] sm:leading-4">
-            Free
-          </span>
-
-          {/* message */}
-          <span className="min-w-0 truncate text-[12px] font-semibold leading-none tracking-[-0.005em] text-white/95 sm:text-[14px]">
-            <span className="sm:hidden">Flyer when you list today</span>
-            <span className="hidden sm:inline">
-              Get a free flyer when you list your business today
-            </span>
-          </span>
-
-          {/* action pill */}
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-2 py-[2px] text-[10px] font-bold text-white ring-1 ring-white/25 transition-all duration-300 group-hover:bg-white group-hover:text-[#18181B] sm:px-3 sm:py-[3px] sm:text-[12px]">
-            List now
-            <ArrowRight
-              className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5"
-              strokeWidth={2.6}
-              aria-hidden="true"
-            />
-          </span>
-        </Link>
-      </div>
-
       {/* MAIN HEADER */}
       <header className="relative z-[100]">
         <div className="w-full rounded-b-2xl border-x-0 sm:border-x border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xl shadow-sm sm:mx-auto sm:max-w-[1400px] sm:rounded-b-2xl">
@@ -225,7 +174,7 @@ export default function SiteHeader({
                   if (isSignedIn()) setIsMenuOpen(true);
                   else openAuthPopup('signup');
                 }}
-                className="lg:hidden grid h-10 w-10 place-items-center rounded-full bg-[#0E8FA8] text-white transition hover:bg-[#0B7287] active:scale-95"
+                className="lg:hidden grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0E8FA8] text-white transition hover:bg-[#0B7287] active:scale-95"
                 aria-label={isSignedIn() ? 'Open account menu' : 'Create account or sign in'}
               >
                 {profile.avatarUrl ? (
@@ -363,7 +312,7 @@ export default function SiteHeader({
         </div>
       </header>
       </div>
-      <div aria-hidden="true" className="h-[102px] sm:h-[116px]" />
+      <div aria-hidden="true" className="h-[72px] sm:h-20" />
 
       {/* MOBILE SLIDE-OUT MENU DRAWER - Full width */}
       {isMenuOpen && (
@@ -448,34 +397,9 @@ export default function SiteHeader({
 
       <style jsx global>{`
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-        .animate-fadeIn { animation: fadeIn 0.2s ease-out forwards; }
-        .animate-slideIn { animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-
-        /* Promo banner */
-        @keyframes kb-slide-down { from { transform: translateY(-100%); } to { transform: translateY(0); } }
-        .kb-promo { animation: kb-slide-down 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
-
-        @keyframes kb-shine-move {
-          0%   { transform: translateX(-120%); skewX(-20deg); }
-          55%, 100% { transform: translateX(420%); skewX(-20deg); }
-        }
-        .kb-shine {
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
-          animation: kb-shine-move 5.5s ease-in-out 1s infinite;
-        }
-
-        @keyframes kb-wiggle {
-          0%, 72%, 100% { transform: rotate(0) scale(1); }
-          78% { transform: rotate(-14deg) scale(1.12); }
-          84% { transform: rotate(12deg) scale(1.12); }
-          90% { transform: rotate(-8deg) scale(1.06); }
-          95% { transform: rotate(4deg) scale(1); }
-        }
-        .kb-wiggle { animation: kb-wiggle 4.5s ease-in-out 1.5s infinite; }
 
         @media (prefers-reduced-motion: reduce) {
-          .kb-promo, .kb-shine, .kb-wiggle { animation: none !important; }
+          *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
         }
 
         .kb-lufga {

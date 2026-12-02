@@ -5,7 +5,7 @@ const BACKEND_URL = (
   process.env.NEXT_PUBLIC_API_BASE ||
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://unimart-backend-2.onrender.com")
+  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://koombo-back.onrender.com")
 ).replace(/\/+$/, "").replace(/\/api$/i, "");
 
 export async function GET(req: NextRequest) {

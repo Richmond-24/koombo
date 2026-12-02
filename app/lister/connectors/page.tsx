@@ -584,8 +584,8 @@ export default function ConnectorsPage() {
       <SiteHeader />
 
       {/* HERO */}
-      <section className="relative pt-[110px] sm:pt-[120px]">
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-12 sm:gap-16 sm:px-8 sm:pb-20 sm:pt-24 lg:grid-cols-[1.05fr_.95fr] lg:px-12 lg:pb-28 lg:pt-28">
+      <section className="relative pt-[80px] sm:pt-[88px]">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-5 pb-16 pt-4 sm:gap-16 sm:px-8 sm:pb-20 sm:pt-8 lg:grid-cols-[1.05fr_.95fr] lg:px-12 lg:pb-28 lg:pt-10">
           {/* HERO TEXT */}
           <div
             className="relative z-10 min-w-0"

@@ -13,7 +13,7 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE ||
   process.env.NEXT_PUBLIC_API_URL ||
   process.env.NEXT_PUBLIC_BACKEND_URL ||
-  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://unimart-backend-2.onrender.com")
+  (process.env.NODE_ENV === "development" ? "http://localhost:5000" : "https://koombo-back.onrender.com")
 ).replace(/\/+$/, "").replace(/\/api$/i, "");
 
 /* The wizard is 5 steps:
@@ -765,7 +765,7 @@ export default function TelegramListPage() {
     if (p.length >= 8) s += 1;
     if (p.length >= 12) s += 1;
     if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s += 1;
-    if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p)) s += 1;
+    if (/\d/.test(p) && /[^A-Za-z0-9]/.test(p) ) s += 1;
     return s;
   })();
   const passwordLabel = ["", "Weak", "Okay", "Good", "Strong"][passwordScore] || "Weak";
