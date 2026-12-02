@@ -48,7 +48,7 @@ function useInView<T extends Element>({
   once = true,
 }: { threshold?: number; once?: boolean } = {}) {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -403,7 +403,7 @@ function StaticCard() {
   return (
     <div className="relative grid aspect-[4/5] min-h-[340px] grid-cols-2 grid-rows-2 gap-1.5 bg-white p-1.5">
       {[0, 1, 2, 3].map((i) => (
-        <img key={i} src="/j.jpg" alt="" loading="lazy" className="h-full w-full rounded-xl object-cover grayscale" />
+        <img key={i} src="/j.jpg" alt="" loading="eager" fetchPriority="high" className="h-full w-full rounded-xl object-cover grayscale" />
       ))}
       <span className="kb-wiggle absolute left-1/2 top-1/2 w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-xl border-[3px] border-[#111] bg-white px-4 py-2 text-center text-sm font-extrabold leading-snug text-[#111] shadow-[3px_3px_0_#111]">
         Is this the real item?
@@ -426,7 +426,7 @@ function LiveCard({ run, reduce }: { run: boolean; reduce: boolean }) {
       <img
         src="/free.jpg"
         alt="A seller showing a product on a live video feed on Koombo"
-        loading="lazy"
+        loading="eager"
         className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1800ms] ease-[cubic-bezier(.16,1,.3,1)]"
         style={{ transform: replied ? 'scale(1.16)' : 'scale(1)', transformOrigin: '30% 70%' }}
       />
@@ -551,7 +551,7 @@ function ListingDemo({ stage, reduce }: { stage: number; reduce: boolean }) {
 
       <div className="flex items-center gap-3 px-4 pt-4">
         <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#4C1D95]">
-          <img src="/j.jpg" alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src="/j.jpg" alt="" loading="eager" className="h-full w-full object-cover" />
           <span className="absolute inset-0 grid place-items-center bg-black/25 text-white">
             <PlayIcon className="h-4 w-4" />
           </span>

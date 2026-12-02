@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 /* ---------- scroll fade-in ---------- */
 function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [on, setOn] = useState(false);
+  const [on, setOn] = useState(true);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

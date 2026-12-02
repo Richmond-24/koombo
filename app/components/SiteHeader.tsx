@@ -188,9 +188,9 @@ export default function SiteHeader({
                 src="/re.png"
                 alt=""
                 aria-hidden="true"
-                className="h-9 w-auto shrink-0 object-contain sm:h-12"
+                className="h-7 w-auto shrink-0 object-contain sm:h-12"
               />
-              <span className="kb-lufga -ml-0.5 whitespace-nowrap text-[48px] font-black leading-none tracking-[-0.05em] text-[#2B2D31] sm:text-[58px]">
+              <span className="kb-lufga -ml-0.5 whitespace-nowrap text-[38px] font-black leading-none tracking-[-0.05em] text-[#2B2D31] sm:text-[58px]">
                 Koombo
               </span>
             </Link>

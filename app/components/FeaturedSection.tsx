@@ -23,7 +23,7 @@ export default function FeaturedSection() {
           <svg
             aria-hidden="true"
             viewBox="0 0 40 40"
-            className="h-[18px] w-[18px] shrink-0 sm:h-5 sm:w-5"
+            className="h-[14px] w-[14px] shrink-0 sm:h-5 sm:w-5"
           >
             <path
               d="M40 20c0 11.046-8.954 20-20 20S0 31.046 0 20 8.954 0 20 0s20 8.954 20 20"
@@ -36,7 +36,7 @@ export default function FeaturedSection() {
           </svg>
           <span
             aria-hidden="true"
-            className="text-[11px] font-semibold leading-none tracking-tight text-[#252525] sm:text-xs"
+            className="text-[10px] font-semibold leading-none tracking-tight text-[#252525] sm:text-xs"
           >
             Product Hunt
           </span>

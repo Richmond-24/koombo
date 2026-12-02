@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 @font-face {
@@ -194,4 +193,15 @@ h4 {
     filter: none !important;
     transition: none !important;
   }
+}
+
+/* Render page and banner content immediately. Effects should never hide
+   primary content while JavaScript or a deployment CDN is initializing. */
+[data-scroll-reveal],
+.fade-scroll-section,
+.scroll-reveal {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  will-change: auto;
 }

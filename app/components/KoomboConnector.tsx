@@ -29,7 +29,7 @@ function useInView<T extends Element>({
   rootMargin = '0px',
 }: { threshold?: number; once?: boolean; rootMargin?: string } = {}) {
   const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
