@@ -10,11 +10,11 @@ export default function ReferralRedirectPage() {
 
   useEffect(() => {
     if (!code) {
-      router.replace('/lister/connectors');
+      router.replace('/connectors');
       return;
     }
 
-    const target = `/lister/connectors?ref=${encodeURIComponent(code)}`;
+    const target = `/seller/setup?ref=${encodeURIComponent(code)}`;
     router.replace(target);
   }, [code, router]);
 

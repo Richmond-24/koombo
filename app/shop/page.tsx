@@ -231,6 +231,14 @@ export default function ShopPage() {
   const money = (value: number | null) =>
     value === null ? "Price on request" : `GH₵${value.toLocaleString("en-GH")}`;
 
+  useEffect(() => {
+    if (!products.length) return;
+    const listingId = new URLSearchParams(window.location.search).get('listing');
+    if (!listingId) return;
+    const matched = products.find((product) => product.id === listingId);
+    if (matched) openChat(matched);
+  }, [products]);
+
   return (
     <main className="min-h-screen bg-[#F4F8F9] text-[#12161C]">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">

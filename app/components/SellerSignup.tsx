@@ -10,6 +10,7 @@ import {
   telegramStatusMessage,
   type TelegramConnectStatus,
 } from "../../lib/telegram-connect";
+import { getSellerAppUrl } from "../../lib/seller-app-url";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE ||
@@ -591,17 +592,20 @@ export default function SellerSignup() {
 
       setTelegramConnectionToken(link.telegramLink);
       if (link.botUsername) setTelegramBotUsername(link.botUsername);
-      setTelegramHint("✅ Telegram connected. You can now receive buyer notifications and reply from Telegram.");
       setTelegram({
-        connected: true,
+        connected: Boolean(link.alreadyConnected),
         userId: undefined,
         username: undefined,
         firstName: undefined,
         lastName: undefined,
       });
-      setChannelStatus((prev) => ({ ...prev, telegram: "connected" }));
-      if (typeof window !== "undefined") {
-        window.alert("Telegram connected. You will receive buyer notifications and can reply from Telegram.");
+      if (link.alreadyConnected) {
+        setChannelStatus((prev) => ({ ...prev, telegram: "connected" }));
+        setTelegramHint("Telegram is already connected to this seller.");
+      } else {
+        setChannelStatus((prev) => ({ ...prev, telegram: "connecting" }));
+        setTelegramHint("Telegram opened. Press Start in the bot to finish connecting your seller account.");
+        openTelegramDeepLink(link.telegramLink);
       }
       await checkTelegramConnection(sellerId);
     } catch (err) {
@@ -617,13 +621,15 @@ export default function SellerSignup() {
 
   const openTelegramBot = () => {
     if (typeof window === "undefined") return;
-    if (telegram.connected) {
-      window.alert("Telegram connected. You will receive buyer notifications and can reply from Telegram.");
+    if (telegram.connected && telegramConnectionToken) {
+      openTelegramDeepLink(telegramConnectionToken);
       return;
     }
-    setTelegramHint("✅ Telegram connected. You can now receive buyer notifications and reply from Telegram.");
-    setChannelStatus((prev) => ({ ...prev, telegram: "connected" }));
-    window.alert("Telegram connected. You will receive buyer notifications and can reply from Telegram.");
+    if (telegramConnectionToken) {
+      openTelegramDeepLink(telegramConnectionToken);
+      return;
+    }
+    void connectTelegram();
   };
 
   useEffect(() => {
@@ -1535,7 +1541,9 @@ Stock: 3`}
                 type="button"
                 onClick={() => {
                   if (sellerId) {
-                    window.location.replace(`/sellers/${encodeURIComponent(sellerId)}`);
+                    const sellerToken = window.localStorage.getItem("seller_token") || window.localStorage.getItem("token") || "";
+                    const dashboardPath = `/sellers/${encodeURIComponent(sellerId)}${sellerToken ? `#seller_token=${encodeURIComponent(sellerToken)}` : ""}`;
+                    window.location.replace(getSellerAppUrl(dashboardPath));
                     return;
                   }
                   telegram.connected ? openTelegramBot() : setStep(2);

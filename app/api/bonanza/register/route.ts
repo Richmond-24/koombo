@@ -8,6 +8,9 @@ const WaitlistSchema = new Schema({
   fullName: { type: String, required: true, trim: true, maxlength: 120 },
   email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254, unique: true, index: true },
   phone: { type: String, trim: true, maxlength: 40, default: '' },
+  avatarUrl: { type: String, trim: true, maxlength: 2048, default: '' },
+  authProvider: { type: String, enum: ['local', 'google'], default: 'local', index: true },
+  googleId: { type: String, trim: true, maxlength: 255, default: '', select: false, index: true, sparse: true },
   registrationSource: { type: String, default: 'bonanza_campaign', immutable: true },
   waitlistStatus: { type: String, enum: ['New', 'Contacted', 'Early Community Member', 'Launch Notified'], default: 'New' },
   welcomeEmailStatus: { type: String, enum: ['pending', 'sent', 'failed'], default: 'pending' },
@@ -25,11 +28,6 @@ const BonanzaWaitlist = mongoose.models.BonanzaWaitlist || mongoose.model('Bonan
 async function connect() {
   if (!MONGODB_URI) throw new Error('MONGODB_URI is not configured');
   if (mongoose.connection.readyState !== 1) await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 10000 });
-}
-
-function welcomeHtml(name: string) {
-  const firstName = name.trim().split(/\s+/)[0] || 'there';
-  return `<!doctype html><html><body style="margin:0;background:#f7f5fb;font-family:Arial,sans-serif;color:#17102b"><div style="max-width:640px;margin:0 auto;background:#fff"><img src="https://koomboapp.com/email/koombo-banner.jpg" alt="Koombo Bonanza" style="width:100%;display:block"><div style="padding:36px 32px"><img src="https://koomboapp.com/email/koombo-logo.png" alt="Koombo" style="height:44px;margin-bottom:24px"><h1 style="font-size:28px">Welcome to Koombo, ${firstName}! 💜</h1><p>Thank you for joining the <strong>Koombo Bonanza</strong>. Your information has been successfully received.</p><p>Koombo is currently preparing for its official launch. Our vision is to become an agentic social commerce ecosystem in Africa—making it easier for people to discover, connect, and shop.</p><p>You are among the early people joining our growing community. We will keep you updated about the upcoming launch and community activities.</p><p>Get ready for an exciting new way to discover, connect, and shop.</p><p><strong>The Koombo Team 💜💜</strong></p></div></div></body></html>`;
 }
 
 export async function POST(request: Request) {
@@ -60,14 +58,17 @@ export async function POST(request: Request) {
     record.welcomeEmailAttempts = 1;
     try {
       if (!process.env.RESEND_API_KEY) throw new Error('Missing Resend API configuration');
+      if (!process.env.RESEND_GENERAL_WELCOME_TEMPLATE_ID) throw new Error('Missing RESEND_GENERAL_WELCOME_TEMPLATE_ID');
       const resend = new Resend(process.env.RESEND_API_KEY);
+      const firstName = fullName.split(/\s+/)[0] || 'there';
       const result = await resend.emails.send({
-        from: 'Koombo Team 💜💜 <support@noreply.koomboapp.com>',
+        from: process.env.RESEND_FROM_EMAIL || 'Koombo Team <support@koomboapp.com>',
         to: [email],
-        subject: 'Welcome to Koombo 💜 — You’re on the List!',
-        html: welcomeHtml(fullName),
-        text: `Welcome to Koombo, ${fullName}! Thank you for joining the Koombo Bonanza. Your information has been successfully received. Koombo is preparing for its official launch and building an agentic social commerce ecosystem in Africa. You are among our early community. Watch your inbox for launch and community updates. The Koombo Team 💜💜`,
-        headers: { 'Idempotency-Key': `bonanza-welcome-${record._id}` },
+        template: {
+          id: process.env.RESEND_GENERAL_WELCOME_TEMPLATE_ID,
+          variables: { FIRST_NAME: firstName, EMAIL: email },
+        },
+        headers: { 'Idempotency-Key': `general-welcome-${record._id}` },
       });
       if (result.error) throw new Error(result.error.message || 'Resend delivery failed');
       record.welcomeEmailStatus = 'sent';

@@ -69,7 +69,7 @@ export default function KoomboSellerSignup() {
 
             {/* Airbnb button: 16px semibold, 8px radius, ~48px tall */}
             <Link
-              href="/lister"
+              href="/seller"
               className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#5B21B6] px-6 text-[16px] font-semibold leading-5 text-white transition hover:bg-[#4C1D95] active:scale-[.97] sm:w-auto"
             >
               Fill seller registration form

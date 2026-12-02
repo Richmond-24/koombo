@@ -14,7 +14,7 @@ const LOGIN_HREF = '/lister/connectors/signin';
 const IMG = {
   hero: '/connect.jpg',
   share: '/shop.jpg',
-  vendor: '/shop.jpg',
+  vendor: '/connect.jpg',
   avatar: '/koombo.jpeg',
 };
 
@@ -75,6 +75,139 @@ const money = (n: number) =>
   `${CURRENCY}${n.toLocaleString(undefined, {
     maximumFractionDigits: 2,
   })}`;
+
+/* -------------------------------------------------------------------------- */
+/* PAYMENT METHODS                                                            */
+/* -------------------------------------------------------------------------- */
+
+function CoinBadge({
+  label,
+  bg,
+  fg = '#fff',
+  size = 36,
+}: {
+  label: string;
+  bg: string;
+  fg?: string;
+  size?: number;
+}) {
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-full font-black"
+      style={{
+        width: size,
+        height: size,
+        background: bg,
+        color: fg,
+        fontSize: size * 0.34,
+      }}
+    >
+      {label}
+    </span>
+  );
+}
+
+function MastercardBadge({ size = 36 }: { size?: number }) {
+  return (
+    <span
+      className="grid shrink-0 place-items-center rounded-full bg-white ring-1 ring-[#EAE8E3]"
+      style={{ width: size, height: size }}
+    >
+      <svg
+        width={size * 0.7}
+        height={size * 0.45}
+        viewBox="0 0 30 20"
+        aria-hidden="true"
+      >
+        <circle cx="10" cy="10" r="9" fill="#EB001B" />
+        <circle cx="20" cy="10" r="9" fill="#F79E0B" fillOpacity=".9" />
+      </svg>
+    </span>
+  );
+}
+
+type PayMethod = {
+  name: string;
+  badge: (size?: number) => React.ReactNode;
+};
+
+const PAY_METHODS: PayMethod[] = [
+  {
+    name: 'MTN MoMo',
+    badge: (s) => <CoinBadge label="MTN" bg="#FFCC00" fg="#000" size={s} />,
+  },
+  {
+    name: 'Telecel Cash',
+    badge: (s) => <CoinBadge label="TEL" bg="#E60000" size={s} />,
+  },
+  { name: 'Mastercard', badge: (s) => <MastercardBadge size={s} /> },
+  {
+    name: 'Visa',
+    badge: (s) => <CoinBadge label="VISA" bg="#1A1F71" size={s} />,
+  },
+  {
+    name: 'Apple Pay',
+    badge: (s) => <CoinBadge label="Pay" bg="#111111" size={s} />,
+  },
+  {
+    name: 'Visa Pay',
+    badge: (s) => <CoinBadge label="VP" bg="#2B3AA8" size={s} />,
+  },
+  {
+    name: 'Bitcoin',
+    badge: (s) => <CoinBadge label="₿" bg="#F7931A" size={s} />,
+  },
+  {
+    name: 'Ethereum',
+    badge: (s) => <CoinBadge label="Ξ" bg="#627EEA" size={s} />,
+  },
+  {
+    name: 'USDT',
+    badge: (s) => <CoinBadge label="₮" bg="#26A17B" size={s} />,
+  },
+];
+
+function PayChip({ m }: { m: PayMethod }) {
+  return (
+    <span className="mx-2 inline-flex shrink-0 items-center gap-2.5 rounded-xl border border-[#EAE8E3] bg-white px-3.5 py-2.5 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#8B5CF6]/50 hover:shadow-md sm:gap-3 sm:px-4 sm:py-3">
+      {m.badge(32)}
+      <span className="text-sm font-bold text-[#24133F] sm:text-base">
+        {m.name}
+      </span>
+    </span>
+  );
+}
+
+function PaymentMarquee() {
+  const rowA = [...PAY_METHODS, ...PAY_METHODS, ...PAY_METHODS];
+  const reversed = [...PAY_METHODS].reverse();
+  const rowB = [...reversed, ...reversed, ...reversed];
+
+  return (
+    <div className="relative mt-6 space-y-3 overflow-hidden sm:mt-8">
+      <div className="k-marquee flex w-max whitespace-nowrap">
+        {rowA.map((m, i) => (
+          <PayChip key={`a-${i}`} m={m} />
+        ))}
+      </div>
+
+      <div className="k-marquee-rev flex w-max whitespace-nowrap">
+        {rowB.map((m, i) => (
+          <PayChip key={`b-${i}`} m={m} />
+        ))}
+      </div>
+
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-[#F8F8F6] to-transparent sm:w-16"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#F8F8F6] to-transparent sm:w-16"
+      />
+    </div>
+  );
+}
 
 /* -------------------------------------------------------------------------- */
 /* SCROLL ANIMATION                                                           */
@@ -201,12 +334,25 @@ function CountUp({ to }: { to: number }) {
 
 export default function ConnectorsPage() {
   const [openFaq, setOpenFaq] = useState(0);
+  const [methodIdx, setMethodIdx] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const howRef = useRef<HTMLElement>(null);
 
   const focus =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] focus-visible:ring-offset-2';
+
+  /* CYCLE THE PAYOUT METHOD SHOWN ON THE BALANCE CARD */
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const id = window.setInterval(
+      () => setMethodIdx((i) => (i + 1) % PAY_METHODS.length),
+      2200
+    );
+
+    return () => window.clearInterval(id);
+  }, []);
 
   /* SCROLL PROGRESS AND PARALLAX */
   useEffect(() => {
@@ -269,6 +415,8 @@ export default function ConnectorsPage() {
       window.removeEventListener('resize', onScroll);
     };
   }, []);
+
+  const activeMethod = PAY_METHODS[methodIdx];
 
   return (
     <div
@@ -387,11 +535,30 @@ export default function ConnectorsPage() {
           to { clip-path: inset(0 0 0 0 round 2.5rem); }
         }
 
+        @keyframes k-marquee {
+          from { transform: translate3d(0, 0, 0); }
+          to { transform: translate3d(-33.3333%, 0, 0); }
+        }
+
+        @keyframes k-marquee-rev {
+          from { transform: translate3d(-33.3333%, 0, 0); }
+          to { transform: translate3d(0, 0, 0); }
+        }
+
+        @keyframes k-ping {
+          75%, 100% { transform: scale(2.2); opacity: 0; }
+        }
+
         #koombo-connectors-page .k-rise { animation: k-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both; }
         #koombo-connectors-page .k-fade { animation: k-fade 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
         #koombo-connectors-page .k-pop { animation: k-pop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
         #koombo-connectors-page .k-img { animation: k-img 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
         #koombo-connectors-page .k-wipe { animation: k-wipe 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        #koombo-connectors-page .k-marquee { animation: k-marquee 32s linear infinite; }
+        #koombo-connectors-page .k-marquee-rev { animation: k-marquee-rev 36s linear infinite; }
+        #koombo-connectors-page .k-marquee:hover,
+        #koombo-connectors-page .k-marquee-rev:hover { animation-play-state: paused; }
+        #koombo-connectors-page .k-ping { animation: k-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
 
         @media (prefers-reduced-motion: reduce) {
           #koombo-connectors-page *,
@@ -717,7 +884,7 @@ export default function ConnectorsPage() {
           <Reveal>
             <div className="overflow-hidden rounded-[1.75rem] border border-[#EAE8E3] bg-[#F8F8F6] p-5 sm:rounded-[2.5rem] sm:p-12 lg:p-16">
               <div className="flex flex-col items-stretch gap-8 lg:flex-row lg:items-center lg:gap-16">
-                <div className="text-left lg:flex-1">
+                <div className="min-w-0 text-left lg:flex-1">
                   <span className="mb-4 inline-block rounded-full bg-[#EDE9FE] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#6D28D9] sm:mb-5 sm:px-5 sm:py-2 sm:text-sm">
                     Easy Payouts
                   </span>
@@ -737,31 +904,12 @@ export default function ConnectorsPage() {
                     <span className="font-bold text-[#24133F]">
                       GH₵ 100
                     </span>
-                    , you can withdraw directly to your MTN MoMo or Telecel
-                    Cash wallet. No bank accounts needed, no long waits.
+                    , you can withdraw straight to your mobile money wallet,
+                    your card or your crypto wallet. Pick whatever suits you.
                   </p>
 
-                  <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:flex sm:flex-wrap sm:gap-4">
-                    <div className="flex items-center gap-2.5 rounded-xl border border-[#EAE8E3] bg-white px-3 py-3 sm:gap-3 sm:px-5 sm:py-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFCC00] text-[10px] font-black text-black sm:h-9 sm:w-9 sm:text-xs">
-                        MTN
-                      </div>
-
-                      <span className="text-sm font-bold text-[#24133F] sm:text-lg">
-                        MTN MoMo
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2.5 rounded-xl border border-[#EAE8E3] bg-white px-3 py-3 sm:gap-3 sm:px-5 sm:py-4">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E60000] text-[10px] font-black text-white sm:h-9 sm:w-9 sm:text-xs">
-                        TEL
-                      </div>
-
-                      <span className="text-sm font-bold text-[#24133F] sm:text-lg">
-                        Telecel Cash
-                      </span>
-                    </div>
-                  </div>
+                  {/* PAYMENT METHODS BANNER */}
+                  <PaymentMarquee />
                 </div>
 
                 {/* BALANCE CARD */}
@@ -778,8 +926,10 @@ export default function ConnectorsPage() {
                         </p>
                       </div>
 
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 sm:h-11 sm:w-11">
+                      <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 sm:h-11 sm:w-11">
+                        <span className="k-ping absolute inset-0 rounded-full bg-white/20" />
                         <svg
+                          className="relative"
                           width="20"
                           height="20"
                           viewBox="0 0 24 24"
@@ -793,9 +943,23 @@ export default function ConnectorsPage() {
                     </div>
 
                     <div className="space-y-3 sm:space-y-4">
-                      <div className="flex h-12 items-center gap-3 rounded-xl bg-white/10 px-4 sm:h-14">
-                        <div className="h-6 w-6 shrink-0 rounded-full bg-[#FFCC00] sm:h-7 sm:w-7" />
-                        <div className="h-2 flex-1 rounded-full bg-white/20" />
+                      <div className="flex h-12 items-center gap-3 overflow-hidden rounded-xl bg-white/10 px-4 sm:h-14">
+                        <div key={activeMethod.name} className="k-pop shrink-0">
+                          {activeMethod.badge(28)}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p
+                            key={activeMethod.name}
+                            className="k-fade truncate text-sm font-bold sm:text-base"
+                          >
+                            {activeMethod.name}
+                          </p>
+                        </div>
+
+                        <span className="shrink-0 text-xs font-semibold text-white/60">
+                          Payout to
+                        </span>
                       </div>
 
                       <button className="w-full rounded-xl bg-white py-3.5 text-base font-bold text-[#24133F] transition hover:bg-[#EDE9FE] sm:py-4 sm:text-lg">

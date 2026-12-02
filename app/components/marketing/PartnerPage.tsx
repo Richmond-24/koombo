@@ -60,8 +60,8 @@ const cards: { icon: ReactNode; title: string; text: string; art: ReactNode; hre
   {
     icon: <Sparkle />, 
     title: "Become a Koombo connector today",
-    text: "Help local sellers reach more customers and earn a 5% commission when the sellers you refer make sales. It’s a flexible way to earn without handling inventory.",
-    href: "/lister/connectors",
+    text: "Help local sellers reach more customers and earn a 3% commission when the sellers you refer make sales. It’s a flexible way to earn without handling inventory.",
+    href: "/connectors",
     action: "Become a connector",
     art: <img src="/am.png" alt="Become a Koombo connector" className="h-full w-full object-cover" />,
   },

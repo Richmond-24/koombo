@@ -46,6 +46,9 @@ export default function SellerGateway({
       }
       try {
         window.localStorage.setItem("seller_id", String(id));
+        window.localStorage.setItem("sellerId", String(id));
+        window.localStorage.setItem("seller_token", String(data.token));
+        window.localStorage.setItem("token", String(data.token));
       } catch {}
       const path = `/sellers/${encodeURIComponent(String(id))}#seller_token=${encodeURIComponent(String(data.token))}`;
       window.location.assign(getSellerAppUrl(path));

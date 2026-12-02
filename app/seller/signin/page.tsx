@@ -4,41 +4,57 @@
  * Seller sign-in page: save as app/seller/signin/page.tsx
  * Sign-in only (email + password, or Google). New sellers are sent to the listing flow.
  */
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import GoogleButton from '../../components/GoogleButton';
+import SiteHeader from '../../components/SiteHeader';
+import KoomboFooter from '../../components/Footer';
 import { getApiBaseUrl } from '../../../lib/auth-config';
+import { getSellerAppUrl } from '../../../lib/seller-app-url';
 
 const API_BASE = getApiBaseUrl();
-const CREATE_ACCOUNT_HREF = '/lister/setup'; // <- route of your seller listing / account-creation flow
+const CREATE_ACCOUNT_HREF = '/seller/setup'; // Canonical seller account-creation route
 const PHOTO = 'https://images.unsplash.com/photo-1546213290-e1b492ab3eee?auto=format&fit=crop&w=1400&q=80';
 
 const inputClass =
   'mt-2 block w-full rounded-2xl border border-stone-200 bg-white px-4 py-3.5 text-base text-stone-900 outline-none transition placeholder:text-stone-400 hover:border-stone-300 focus:border-[#5B21B6] focus:ring-4 focus:ring-[#5B21B6]/10 disabled:bg-stone-50 disabled:text-stone-400';
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function safeNext(value: string | null) {
   return value?.startsWith('/') && !value.startsWith('//') ? value : null;
 }
 
 export default function SellerSignInPage() {
+  const [email, setEmail] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
+  useEffect(() => {
+    const requestedEmail = new URLSearchParams(window.location.search).get('email');
+    if (requestedEmail) setEmail(requestedEmail.trim().toLowerCase());
+  }, []);
+
   function destination(id: string, token: string) {
     const query = new URLSearchParams(window.location.search);
-    return safeNext(query.get('next')) || `/sellers/${encodeURIComponent(id)}#seller_token=${encodeURIComponent(token)}`;
+    const next = safeNext(query.get('next'));
+    if (next) return getSellerAppUrl(next);
+    return getSellerAppUrl(`/sellers/${encodeURIComponent(id)}#seller_token=${encodeURIComponent(token)}`);
   }
 
   function startSession(data: any) {
-    const id = data?.seller?.id || data?.seller?._id || data?.sellerId || data?.id;
-    if (!data?.token || !id) throw new Error('Your account response was incomplete. Please try again.');
+    const seller = data?.seller || data?.data?.seller || data?.data || null;
+    const id = seller?.id || seller?._id || data?.sellerId || data?.id;
+    const token = data?.token || data?.accessToken || data?.data?.token;
+    if (!token || !id) throw new Error('Your account response was incomplete. Please try again.');
     const sellerId = String(id);
-    const token = String(data.token);
+    const sessionToken = String(token);
     localStorage.setItem('seller_id', sellerId);
-    localStorage.setItem('seller_token', token);
-    window.location.assign(destination(sellerId, token));
+    localStorage.setItem('sellerId', sellerId);
+    localStorage.setItem('seller_token', sessionToken);
+    localStorage.setItem('token', sessionToken);
+    window.location.assign(destination(sellerId, sessionToken));
   }
 
   function friendly(cause: unknown, fallback: string) {
@@ -55,10 +71,7 @@ export default function SellerSignInPage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }),
       });
       const data = await response.json().catch(() => null);
-      if (response.status === 404) {
-        setLoading(false);
-        return;
-      }
+      if (response.status === 404) throw new Error('Google seller sign-in is unavailable right now. Please use email and password.');
       if (!response.ok) throw new Error(data?.error || data?.message || 'Google sign-in failed. Try email and password instead.');
       startSession(data);
     } catch (cause) {
@@ -70,14 +83,22 @@ export default function SellerSignInPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading) return;
+    const form = new FormData(event.currentTarget);
+    const submittedEmail = String(form.get('email') || '').trim().toLowerCase();
+    const password = String(form.get('password') || '');
+    if (!EMAIL_PATTERN.test(submittedEmail)) {
+      setError('Enter a valid email address.');
+      return;
+    }
+    if (!password) {
+      setError('Enter your password.');
+      return;
+    }
     setLoading(true);
     setError('');
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get('email') || '').trim().toLowerCase();
-    const password = String(form.get('password') || '');
     try {
       const response = await fetch(`${API_BASE}/api/sellers/auth/login`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: submittedEmail, password }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {
@@ -92,9 +113,11 @@ export default function SellerSignInPage() {
   }
 
   return (
-    <main
-      className="ks min-h-[100dvh] bg-[#F4F1EC] px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] text-[#24133F] sm:px-6 sm:py-8 lg:flex lg:items-center lg:justify-center lg:py-10"
-    >
+    <>
+      <SiteHeader />
+      <main
+        className="ks bg-[#F4F1EC] px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[104px] text-[#24133F] sm:px-6 sm:pb-8 sm:pt-[116px] lg:flex lg:items-center lg:justify-center lg:pb-10"
+      >
       <style jsx global>{`
         .ks, .ks input, .ks button { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
         @keyframes ks-rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
@@ -138,16 +161,16 @@ export default function SellerSignInPage() {
               <span className="h-px flex-1 bg-stone-200" />or use email<span className="h-px flex-1 bg-stone-200" />
             </div>
 
-            <form onSubmit={submit} className="space-y-4" noValidate={false}>
+            <form onSubmit={submit} className="space-y-4" noValidate>
               <label className="block text-sm font-semibold text-stone-700">
                 Email address
-                <input className={inputClass} type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@example.com" required disabled={loading} />
+                <input className={inputClass} type="email" name="email" autoComplete="email" inputMode="email" placeholder="you@example.com" required disabled={loading} value={email} onChange={(event) => { setEmail(event.target.value); setError(''); }} aria-invalid={Boolean(error)} />
               </label>
 
               <label className="block text-sm font-semibold text-stone-700">
                 Password
                 <span className="relative mt-2 block">
-                  <input className={`${inputClass} !mt-0 pr-12`} type={showPassword ? 'text' : 'password'} name="password" autoComplete="current-password" placeholder="Enter your password" required disabled={loading} />
+                  <input className={`${inputClass} !mt-0 pr-12`} type={showPassword ? 'text' : 'password'} name="password" autoComplete="current-password" placeholder="Enter your password" required disabled={loading} aria-invalid={Boolean(error)} />
                   <button type="button" onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute inset-y-0 right-1 flex w-11 items-center justify-center rounded-xl text-stone-400 transition hover:text-stone-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5B21B6]">
                     {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                   </button>
@@ -172,7 +195,7 @@ export default function SellerSignInPage() {
             <p className="mt-6 text-center text-xs leading-5 text-stone-500">
               By signing in, you agree to Koombo’s{' '}
               <Link href="/terms" className="font-semibold text-stone-700 underline underline-offset-2">Terms</Link> and{' '}
-              <Link href="/privacy" className="font-semibold text-stone-700 underline underline-offset-2">Privacy Policy</Link>.
+              <Link href="/privacy-policy" className="font-semibold text-stone-700 underline underline-offset-2">Privacy Policy</Link>.
             </p>
 
             <p className="mt-4 text-center text-[11px] text-stone-400 lg:hidden">
@@ -181,6 +204,8 @@ export default function SellerSignInPage() {
           </div>
         </section>
       </div>
-    </main>
+      </main>
+      <KoomboFooter />
+    </>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 
-import { FormEvent, Suspense, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { FormEvent, Suspense, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import GoogleButton from '../../../components/GoogleButton';
 import SiteHeader from '../../../components/SiteHeader';
 import KoomboFooter from '../../../components/Footer';
@@ -34,10 +34,10 @@ export default function ConnectorSignUpPage() {
 }
 
 function ConnectorSignUpForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const submissionLock = useRef(false);
 
   const referredByCode = searchParams.get('ref') || searchParams.get('referredByCode') || '';
 
@@ -48,11 +48,13 @@ function ConnectorSignUpForm() {
     }
     localStorage.setItem('connector_token', data.token);
     localStorage.setItem('connector_id', String(connectorId));
-    router.push(`/lister/connectors/dashboard?connector=${encodeURIComponent(String(connectorId))}`);
+    window.location.replace(`/lister/connectors/dashboard?connector=${encodeURIComponent(String(connectorId))}`);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submissionLock.current) return;
+    submissionLock.current = true;
     setLoading(true);
     setError('');
 
@@ -79,13 +81,15 @@ function ConnectorSignUpForm() {
       if (!data) throw new Error('The server returned an invalid sign-up response.');
       finishSignIn(data);
     } catch (cause) {
+      submissionLock.current = false;
       setError(cause instanceof Error ? cause.message : 'Unable to create your connector account. Please try again.');
       setLoading(false);
     }
   }
 
   async function handleGoogleCredential(idToken: string) {
-    if (loading) return;
+    if (submissionLock.current || loading) return;
+    submissionLock.current = true;
     setLoading(true);
     setError('');
 
@@ -100,6 +104,7 @@ function ConnectorSignUpForm() {
       if (!data) throw new Error('The server returned an invalid Google sign-up response.');
       finishSignIn(data);
     } catch (cause) {
+      submissionLock.current = false;
       setError(
         cause instanceof TypeError
           ? 'Could not reach the connector service. Check your connection and try again.'
@@ -135,7 +140,7 @@ function ConnectorSignUpForm() {
         {/* FORM PANEL */}
         <section className="relative z-10 flex flex-1 items-start px-5 pb-12 pt-8 sm:px-10 sm:pt-10 lg:ml-[58%] lg:min-h-screen lg:items-center lg:px-12 lg:py-16 xl:px-16">
           <div className="mx-auto w-full max-w-md lg:mx-0">
-            <a href="/lister/connectors" className="text-sm font-extrabold tracking-tight text-[#4C1D95]">
+            <a href="/connectors" className="text-sm font-extrabold tracking-tight text-[#4C1D95]">
               Koombo Connectors
             </a>
 

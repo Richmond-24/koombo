@@ -69,6 +69,7 @@ type SellerProfile = {
 
 type LoadState = "loading" | "ready" | "missing";
 type TabId = "overview" | "products" | "orders" | "messages";
+type TabDef = { id: TabId; label: string; d: string };
 type ShopProduct = {
   id: string;
   title: string;
@@ -143,6 +144,7 @@ export default function SellerDashboardPage() {
   const [loadMessage, setLoadMessage] = useState("");
   const [copied, setCopied] = useState(false);
   const [products, setProducts] = useState<ShopProduct[]>([]);
+  const [productsLoaded, setProductsLoaded] = useState(false);
   const [orders] = useState<ShopOrder[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [shopViews, setShopViews] = useState<number | null>(null);
@@ -171,6 +173,7 @@ export default function SellerDashboardPage() {
   // Mobile-only UI state
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const prevTabRef = useRef<TabId>("overview");
   const tabDir = TAB_ORDER.indexOf(activeTab) >= TAB_ORDER.indexOf(prevTabRef.current) ? "fwd" : "back";
 
@@ -287,7 +290,10 @@ export default function SellerDashboardPage() {
 
     const syncDashboard = async () => {
       const token = getSellerToken();
-      if (!token) return;
+      if (!token) {
+        setProductsLoaded(true);
+        return;
+      }
       const headers = { Authorization: `Bearer ${token}` };
       const [listingResponse, sellerResponse] = await Promise.allSettled([
         fetch(`/api/listings?sellerId=${encodeURIComponent(sellerId)}&limit=100`, { cache: "no-store", headers }),
@@ -315,6 +321,7 @@ export default function SellerDashboardPage() {
         );
         setProducts(normalized);
       }
+      setProductsLoaded(true);
 
       let backendSeller: any = {};
       if (sellerResponse.status === "fulfilled" && sellerResponse.value.ok) {
@@ -475,9 +482,11 @@ export default function SellerDashboardPage() {
         firstName: null,
         lastName: null,
       });
-      setNotice("✅ Telegram connected. You can now receive buyer notifications and reply from Telegram.");
-      if (typeof window !== "undefined") {
-        window.alert("Telegram connected. You will receive buyer notifications and can reply from Telegram.");
+      if (link.alreadyConnected) {
+        setNotice("Telegram is already connected to this seller.");
+      } else {
+        setNotice("Telegram opened. Press Start in the bot to link it to this seller.");
+        openTelegramDeepLink(link.telegramLink);
       }
 
       let attempts = 0;
@@ -551,9 +560,12 @@ export default function SellerDashboardPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [activeTab]);
 
-  // Collapse the floating add button into a circle once the person scrolls.
+  // Header gains a soft shadow once content scrolls under it; the add button collapses to a circle.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
+    const onScroll = () => {
+      setStuck(window.scrollY > 6);
+      setScrolled(window.scrollY > 80);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -573,11 +585,11 @@ export default function SellerDashboardPage() {
     return (
       <main className="k-root min-h-[100dvh] bg-[#F3F2F7] px-4 pt-20">
         <style>{CSS}</style>
-        <div className="mx-auto max-w-6xl space-y-3">
-          <div className="k-shimmer h-36 rounded-[28px]" />
-          <div className="grid grid-cols-3 gap-2.5">
+        <div className="mx-auto max-w-6xl space-y-3 sm:space-y-5">
+          <div className="k-shimmer h-40 rounded-[28px] sm:h-48" />
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="k-shimmer h-24 rounded-3xl" />
+              <div key={i} className="k-shimmer h-24 rounded-3xl sm:h-32" />
             ))}
           </div>
           <div className="k-shimmer h-44 rounded-[28px]" />
@@ -683,7 +695,7 @@ export default function SellerDashboardPage() {
       : "Connected"
     : "Not connected";
 
-  const tabs: { id: TabId; label: string; d: string }[] = [
+  const tabs: TabDef[] = [
     { id: "overview", label: "Overview", d: I.home },
     { id: "products", label: "Products", d: I.box },
     { id: "orders", label: "Orders", d: I.bag },
@@ -710,13 +722,25 @@ export default function SellerDashboardPage() {
   );
 
   return (
-    <main className="k-root min-h-[100dvh] w-full overflow-x-clip bg-[#F3F2F7] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[#17141F] antialiased sm:pb-12">
+    <main className="k-root min-h-[100dvh] w-full overflow-x-clip bg-[#F3F2F7] pb-[calc(8rem+env(safe-area-inset-bottom))] text-[#17141F] antialiased sm:pb-12">
       <style>{CSS}</style>
 
       {/* ───── Top bar ───── */}
-      <header className="sticky top-0 z-30 border-b border-[#E9E6F1] bg-[#F3F2F7]/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
+      <header
+        className={`sticky top-0 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,box-shadow] duration-300 ${
+          menuOpen
+            ? "z-[55] border-transparent bg-transparent"
+            : `z-30 bg-[#F3F2F7]/85 backdrop-blur-xl ${
+                stuck ? "border-[#E9E6F1] shadow-[0_10px_28px_-18px_rgba(23,20,31,.4)]" : "border-transparent"
+              }`
+        }`}
+      >
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
-          <Link href="/" className="flex min-w-0 items-center gap-2" aria-label="Koombo seller home">
+          <Link
+            href="/"
+            className={`flex min-w-0 items-center gap-2 transition-opacity duration-300 ${menuOpen ? "pointer-events-none opacity-0 sm:pointer-events-auto sm:opacity-100" : ""}`}
+            aria-label="Koombo seller home"
+          >
             <span
               className="inline-block shrink-0 bg-[#6B3DF5]"
               style={{
@@ -754,7 +778,7 @@ export default function SellerDashboardPage() {
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
                 aria-current={activeTab === tab.id ? "page" : undefined}
-                className={`relative z-10 w-24 rounded-full py-1.5 text-center transition-colors duration-300 ${
+                className={`relative z-10 w-24 rounded-full py-1.5 text-center transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B3DF5] ${
                   activeTab === tab.id ? "text-white" : "text-slate-600 hover:text-[#17141F]"
                 }`}
               >
@@ -786,7 +810,7 @@ export default function SellerDashboardPage() {
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="seller-mobile-menu"
-              className="k-press k-burger relative z-[60] h-11 w-11 rounded-2xl bg-white text-[#17141F] ring-1 ring-[#E9E6F1] sm:hidden"
+              className="k-press k-burger relative h-11 w-11 rounded-2xl bg-white text-[#17141F] ring-1 ring-[#E9E6F1] sm:hidden"
               data-open={menuOpen}
             >
               <span />
@@ -805,7 +829,7 @@ export default function SellerDashboardPage() {
         {/* ───── Shop header ───── */}
         <section className="k-enter rounded-[28px] bg-[#5B2BB8] p-4 text-white sm:p-7" style={stagger(0)}>
           <div className="flex items-center gap-3.5 sm:gap-5">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-[#5B2BB8] min-[380px]:h-14 min-[380px]:w-14 min-[380px]:text-xl sm:h-[72px] sm:w-[72px] sm:rounded-3xl sm:text-2xl">
+            <div className="k-pop grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white text-lg font-extrabold text-[#5B2BB8] min-[380px]:h-14 min-[380px]:w-14 min-[380px]:text-xl sm:h-[72px] sm:w-[72px] sm:rounded-3xl sm:text-2xl">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -827,8 +851,8 @@ export default function SellerDashboardPage() {
           </div>
 
           {completeness < 100 && (
-            <div className="mt-4 rounded-2xl bg-white/10 p-3">
-              <div className="flex items-center justify-between gap-3 text-xs font-semibold text-white/85">
+            <div className="mt-4 rounded-2xl bg-white/10 p-3 sm:p-4">
+              <div className="flex items-center justify-between gap-3 text-xs font-semibold text-white/85 sm:text-sm">
                 <span>Finish setting up your profile</span>
                 <span className="shrink-0 text-white">{completeness}%</span>
               </div>
@@ -854,133 +878,138 @@ export default function SellerDashboardPage() {
         </section>
 
         {/* Tab content, keyed so each switch plays a short directional transition */}
-        <div key={activeTab} className={`${tabDir === "fwd" ? "k-tab-fwd" : "k-tab-back"} mt-3 space-y-3 sm:mt-5 sm:space-y-5`}>
-          {/* ═════ OVERVIEW ═════ */}
+        <div key={activeTab} className={`${tabDir === "fwd" ? "k-tab-fwd" : "k-tab-back"} mt-3 sm:mt-5`}>
+          {/* ═════ OVERVIEW: two columns on large screens ═════ */}
           {activeTab === "overview" && (
-            <>
-              <section className="relative overflow-hidden rounded-[28px] bg-[#ECE6FF] p-5 sm:p-8" aria-label="List with Shuri AI">
-                <div aria-hidden className="k-drift pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-[#D9CCFF]" />
-                <div className="relative flex items-center gap-6">
-                  <div className="min-w-0 flex-1">
-                    <span className="k-orb inline-grid h-11 w-11 place-items-center rounded-2xl bg-white text-[#6B3DF5]">
-                      <Icon d={I.spark} size={22} />
-                    </span>
-                    <h2 className="mt-3 max-w-md text-xl font-extrabold leading-snug tracking-tight sm:text-3xl">
-                      List your products easier and faster with Shuri AI
-                    </h2>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-[#4A4360] sm:text-base">
-                      Add photos and a short note. Review your listing, then publish.
-                    </p>
-                    <button type="button" onClick={goToAiListing} className={`${shuriButton} mt-4 w-full sm:w-auto`}>
-                      <Icon d={I.spark} size={18} />
-                      List with Shuri AI
+            <div className="grid gap-3 sm:gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:items-start">
+              <div className="min-w-0 space-y-3 sm:space-y-5">
+                <section className="relative overflow-hidden rounded-[28px] bg-[#ECE6FF] p-5 sm:p-8" aria-label="List with Shuri AI">
+                  <div className="relative flex items-center gap-6">
+                    <div className="min-w-0 flex-1">
+                      <span className="k-orb inline-grid h-11 w-11 place-items-center rounded-2xl bg-white text-[#6B3DF5]">
+                        <Icon d={I.spark} size={22} />
+                      </span>
+                      <h2 className="mt-3 max-w-md text-xl font-extrabold leading-snug tracking-tight sm:text-3xl">
+                        List your products easier and faster with Shuri AI
+                      </h2>
+                      <p className="mt-2 max-w-md text-sm leading-relaxed text-[#4A4360] sm:text-base">
+                        Add photos and a short note. Review your listing, then publish.
+                      </p>
+                      <button type="button" onClick={goToAiListing} className={`${shuriButton} mt-4 w-full sm:w-auto`}>
+                        <Icon d={I.spark} size={18} />
+                        List with Shuri AI
+                      </button>
+                    </div>
+                    <ShuriPreview />
+                  </div>
+                </section>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("products")}
+                  className={`k-press k-lift group flex w-full items-center gap-3.5 p-4 text-left sm:p-5 ${surface}`}
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#F3F2F7] text-[#17141F] transition-transform duration-500 [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] group-hover:scale-110">
+                    <Icon d={I.box} size={22} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-base font-bold">Update stock and prices</span>
+                    <span className="block text-xs text-slate-500 sm:text-sm">Change existing products without relisting.</span>
+                  </span>
+                  <span className="text-slate-300 transition-transform duration-300 group-hover:translate-x-1"><Icon d={I.chevron} size={18} /></span>
+                </button>
+
+                <section className={`${surface} overflow-hidden`}>
+                  <SectionHead
+                    title="Recent products"
+                    action={products.length > recent.length ? { label: `See all ${products.length}`, onClick: () => setActiveTab("products") } : undefined}
+                    synced={lastSynced}
+                  />
+                  {!productsLoaded ? (
+                    <RowSkeleton />
+                  ) : recent.length ? (
+                    <ul className="divide-y divide-[#F0EEF6]">
+                      {recent.map((product, index) => {
+                        const meta = productMeta(product);
+                        return (
+                          <li key={product.id} className="k-enter" style={stagger(index)}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveTab("products");
+                                toggleEdit(product.id);
+                              }}
+                              className="k-press flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#FAF9FE] sm:px-6"
+                            >
+                              <Thumb url={product.imageUrl} size="h-12 w-12" />
+                              <span className="min-w-0 flex-1">
+                                <span className="block break-words text-sm font-bold">{product.title}</span>
+                                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-500">
+                                  <span className="font-semibold text-[#5B2FE0]">{priceText(product.price)}</span>
+                                  <span className="break-words">{stockText(product.stock)}</span>
+                                </span>
+                              </span>
+                              <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.tone}`}>{meta.label}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    productsEmpty
+                  )}
+                </section>
+              </div>
+
+              <aside className="min-w-0 space-y-3 sm:space-y-5 lg:sticky lg:top-24">
+                <section className={`${surface} p-4 sm:p-6`}>
+                  <h2 className="text-base font-extrabold sm:text-lg">Shop details</h2>
+                  <dl className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                    <Row icon={I.shop} label="Business" value={seller.businessName} />
+                    <Row icon={I.user} label="Owner" value={seller.fullName} />
+                    <Row icon={I.mail} label="Email" value={seller.email} />
+                    <Row icon={I.phone} label="Phone" value={seller.phone} />
+                  </dl>
+
+                  {seller.categories.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#F0EEF6] pt-4">
+                      {seller.categories.map((c) => (
+                        <span key={c} className="max-w-full break-words rounded-full bg-[#ECE6FF] px-3 py-1 text-xs font-bold text-[#5B2FE0]">
+                          {c}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F6F4FD] p-3">
+                    <div className="min-w-0">
+                      <p className="text-xs text-slate-500">Seller account ID</p>
+                      <p className="break-all font-mono text-xs font-medium text-slate-800 sm:text-sm">{seller.id}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={copyId}
+                      className={`k-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors duration-300 ${
+                        copied ? "bg-emerald-100 text-emerald-700" : "bg-white text-slate-700 ring-1 ring-[#E9E6F1] hover:bg-[#F3F2F7]"
+                      }`}
+                    >
+                      <Icon d={copied ? I.check : I.copy} size={14} />
+                      {copied ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <ShuriPreview />
-                </div>
-              </section>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("products")}
-                className={`k-press group flex w-full items-center gap-3.5 p-4 text-left sm:p-5 ${surface}`}
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#F3F2F7] text-[#17141F] transition-transform duration-500 [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] group-hover:scale-110">
-                  <Icon d={I.box} size={22} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-base font-bold">Update stock and prices</span>
-                  <span className="block text-xs text-slate-500 sm:text-sm">Change existing products without relisting.</span>
-                </span>
-                <span className="text-slate-300"><Icon d={I.chevron} size={18} /></span>
-              </button>
-
-              <section className={`${surface} overflow-hidden`}>
-                <SectionHead
-                  title="Recent products"
-                  action={products.length > recent.length ? { label: `See all ${products.length}`, onClick: () => setActiveTab("products") } : undefined}
-                  synced={lastSynced}
-                />
-                {recent.length ? (
-                  <ul className="divide-y divide-[#F0EEF6]">
-                    {recent.map((product, index) => {
-                      const meta = productMeta(product);
-                      return (
-                        <li key={product.id} className="k-enter" style={stagger(index)}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setActiveTab("products");
-                              toggleEdit(product.id);
-                            }}
-                            className="k-press flex min-h-[68px] w-full items-center gap-3 px-4 py-3 text-left hover:bg-[#FAF9FE] sm:px-6"
-                          >
-                            <Thumb url={product.imageUrl} size="h-12 w-12" />
-                            <span className="min-w-0 flex-1">
-                              <span className="block break-words text-sm font-bold">{product.title}</span>
-                              <span className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
-                                <span className="font-semibold text-[#5B2FE0]">{priceText(product.price)}</span>
-                                <span className="break-words">{stockText(product.stock)}</span>
-                              </span>
-                            </span>
-                            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ${meta.tone}`}>{meta.label}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  productsEmpty
-                )}
-              </section>
-
-              <section className={`${surface} p-4 sm:p-6`}>
-                <h2 className="text-base font-extrabold sm:text-lg">Shop details</h2>
-                <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Row icon={I.shop} label="Business" value={seller.businessName} />
-                  <Row icon={I.user} label="Owner" value={seller.fullName} />
-                  <Row icon={I.mail} label="Email" value={seller.email} />
-                  <Row icon={I.phone} label="Phone" value={seller.phone} />
-                </dl>
-
-                {seller.categories.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-1.5 border-t border-[#F0EEF6] pt-4">
-                    {seller.categories.map((c) => (
-                      <span key={c} className="max-w-full break-words rounded-full bg-[#ECE6FF] px-3 py-1 text-xs font-bold text-[#5B2FE0]">
-                        {c}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-[#F6F4FD] p-3">
-                  <div className="min-w-0">
-                    <p className="text-xs text-slate-500">Seller account ID</p>
-                    <p className="break-all font-mono text-xs font-medium text-slate-800 sm:text-sm">{seller.id}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={copyId}
-                    className={`k-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors duration-300 ${
-                      copied ? "bg-emerald-100 text-emerald-700" : "bg-white text-slate-700 ring-1 ring-[#E9E6F1] hover:bg-[#F3F2F7]"
-                    }`}
-                  >
-                    <Icon d={copied ? I.check : I.copy} size={14} />
-                    {copied ? "Copied" : "Copy"}
-                  </button>
-                </div>
-              </section>
-            </>
+                </section>
+              </aside>
+            </div>
           )}
 
           {/* ═════ PRODUCTS ═════ */}
           {activeTab === "products" && (
-            <>
-              <section className="flex items-center gap-3 rounded-[28px] bg-[#ECE6FF] p-4">
+            <div className="space-y-3 sm:space-y-5">
+              <section className="flex flex-wrap items-center gap-3 rounded-[28px] bg-[#ECE6FF] p-4 sm:flex-nowrap">
                 <span className="k-orb grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-[#6B3DF5]">
                   <Icon d={I.spark} size={20} />
                 </span>
-                <p className="min-w-0 flex-1 text-sm font-semibold leading-snug text-[#3B3354]">List more products easier and faster with Shuri AI.</p>
+                <p className="min-w-0 flex-1 basis-40 text-sm font-semibold leading-snug text-[#3B3354]">List more products easier and faster with Shuri AI.</p>
                 <button type="button" onClick={goToAiListing} className={`${shuriButton} h-10 shrink-0 px-4 text-sm`}>
                   List now
                 </button>
@@ -988,7 +1017,9 @@ export default function SellerDashboardPage() {
 
               <section id="products-panel" className={`${surface} overflow-hidden`}>
                 <SectionHead title="Your products" synced={lastSynced} />
-                {products.length ? (
+                {!productsLoaded ? (
+                  <ProductSkeletonGrid />
+                ) : products.length ? (
                   <>
                     <ul className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 sm:gap-4 sm:p-5 lg:grid-cols-4">
                       {products.map((product, index) => {
@@ -997,12 +1028,12 @@ export default function SellerDashboardPage() {
                         return (
                           <li
                             key={product.id}
-                            className={`k-enter overflow-hidden rounded-3xl bg-white ring-1 transition-all duration-300 ${open ? "ring-2 ring-[#6B3DF5]" : "ring-[#E9E6F1]"}`}
+                            className={`k-enter overflow-hidden rounded-3xl bg-white ring-1 transition-all duration-300 sm:hover:-translate-y-1 sm:hover:shadow-[0_20px_38px_-20px_rgba(91,47,224,.45)] ${open ? "ring-2 ring-[#6B3DF5]" : "ring-[#E9E6F1]"}`}
                             style={stagger(Math.min(index, 8))}
                           >
-                            <div className="relative aspect-square bg-[#F1EEFB]">
+                            <div className="relative aspect-square overflow-hidden bg-[#F1EEFB]">
                               {product.imageUrl ? (
-                                <img src={product.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
+                                <img src={product.imageUrl} alt="" className="h-full w-full object-cover transition-transform duration-700 [transition-timing-function:cubic-bezier(.22,1,.36,1)] hover:scale-105" loading="lazy" />
                               ) : (
                                 <div className="grid h-full w-full place-items-center text-[#6B3DF5]/50"><Icon d={I.box} size={28} /></div>
                               )}
@@ -1038,7 +1069,7 @@ export default function SellerDashboardPage() {
                   productsEmpty
                 )}
               </section>
-            </>
+            </div>
           )}
 
           {/* ═════ ORDERS ═════ */}
@@ -1062,62 +1093,64 @@ export default function SellerDashboardPage() {
                   ))}
                 </ul>
               ) : (
-                <div className="px-5 py-10 text-center">
+                <div className="px-5 py-12 text-center">
                   <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-sky-100 text-sky-700"><Icon d={I.bag} /></div>
                   <p className="mt-3 text-sm font-bold text-slate-800">Order tracking is coming soon</p>
-                  <p className="mt-1 text-sm text-slate-500">Orders will show here once your shop starts receiving them.</p>
+                  <p className="mx-auto mt-1 max-w-xs text-sm text-slate-500">Orders will show here once your shop starts receiving them.</p>
                 </div>
               )}
             </section>
           )}
 
-          {/* ═════ MESSAGES ═════ */}
+          {/* ═════ MESSAGES: Telegram on the left, inbox on the right (large screens) ═════ */}
           {activeTab === "messages" && (
-            <>
-              <section className="flex items-start gap-3.5 rounded-[28px] bg-[#E3F1FB] p-4 sm:p-5" aria-label="Real-time Telegram notifications">
-                <span className="k-bolt relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-sky-600">
-                  <Icon d={I.bolt} size={20} />
-                  <i className="k-pulse absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-[#E3F1FB]" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-base font-extrabold">Get buyer messages in real time</h2>
-                  <p className="mt-1 text-sm leading-relaxed text-[#35506A]">
-                    You will receive notifications in real time on Telegram. Connect once, and every new buyer message reaches your phone the moment it arrives.
-                  </p>
-                </div>
-              </section>
-
-              <section className={`${surface} p-4 sm:p-6`}>
-                <div className="flex items-center gap-3">
-                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-colors duration-500 ${telegramConnection.connected ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"}`}>
-                    <Icon d={I.send} size={20} />
+            <div className="grid gap-3 sm:gap-5 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)] lg:items-start">
+              <div className="min-w-0 space-y-3 sm:space-y-5 lg:sticky lg:top-24">
+                <section className="flex items-start gap-3.5 rounded-[28px] bg-[#E3F1FB] p-4 sm:p-5" aria-label="Real-time Telegram notifications">
+                  <span className="k-bolt relative grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-sky-600">
+                    <Icon d={I.bolt} size={20} />
+                    <i className="k-pulse absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ring-[#E3F1FB]" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-extrabold">Telegram</h2>
-                    <p className="flex items-center gap-1.5 break-words text-xs text-slate-500">
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${telegramConnection.connected ? "bg-emerald-500" : "bg-slate-300"}`} />
-                      <span className="break-words">{telegramLabel}</span>
+                    <h2 className="text-base font-extrabold">Get buyer messages in real time</h2>
+                    <p className="mt-1 text-sm leading-relaxed text-[#35506A]">
+                      You will receive notifications in real time on Telegram. Connect once, and every new buyer message reaches your phone the moment it arrives.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={connectTelegramChannel}
-                    disabled={telegramLinking || telegramConnection.connected}
-                    className={`k-press inline-flex h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors duration-300 ${
-                      telegramConnection.connected ? "bg-emerald-100 text-emerald-700" : "bg-[#6B3DF5] text-white hover:bg-[#5B2FE0] disabled:opacity-80"
-                    }`}
-                  >
-                    {telegramLinking ? "Connecting…" : telegramConnection.connected ? "Connected" : "Connect"}
-                  </button>
-                </div>
-                <p className="mt-3 text-xs leading-relaxed text-slate-500 sm:text-sm">
-                  {telegramConnection.connected
-                    ? "Buyer messages arrive in your Telegram chat. Reply there, or from the inbox below."
-                    : "Press Connect, then press Start in the Telegram bot to get buyer messages there."}
-                </p>
-              </section>
+                </section>
 
-              <section className={`${surface} overflow-hidden`}>
+                <section className={`${surface} p-4 sm:p-6`}>
+                  <div className="flex items-center gap-3">
+                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl transition-colors duration-500 ${telegramConnection.connected ? "bg-emerald-100 text-emerald-700" : "bg-sky-100 text-sky-700"}`}>
+                      <Icon d={I.send} size={20} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="text-base font-extrabold">Telegram</h2>
+                      <p className="flex items-center gap-1.5 break-words text-xs text-slate-500">
+                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${telegramConnection.connected ? "bg-emerald-500" : "bg-slate-300"}`} />
+                        <span className="break-words">{telegramLabel}</span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={connectTelegramChannel}
+                      disabled={telegramLinking || telegramConnection.connected}
+                      className={`k-press inline-flex h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-bold transition-colors duration-300 ${
+                        telegramConnection.connected ? "bg-emerald-100 text-emerald-700" : "bg-[#6B3DF5] text-white hover:bg-[#5B2FE0] disabled:opacity-80"
+                      }`}
+                    >
+                      {telegramLinking ? "Connecting…" : telegramConnection.connected ? "Connected" : "Connect"}
+                    </button>
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-slate-500 sm:text-sm">
+                    {telegramConnection.connected
+                      ? "Buyer messages arrive in your Telegram chat. Reply there, or from the inbox."
+                      : "Press Connect, then press Start in the Telegram bot to get buyer messages there."}
+                  </p>
+                </section>
+              </div>
+
+              <section className={`${surface} min-w-0 overflow-hidden`}>
                 <div className="flex items-center justify-between gap-3 border-b border-[#F0EEF6] px-4 py-3.5 sm:px-6">
                   <div className="min-w-0">
                     <h2 className="text-base font-extrabold">Buyer inbox</h2>
@@ -1142,7 +1175,9 @@ export default function SellerDashboardPage() {
                   </p>
                 )}
 
-                {inbox.length ? (
+                {inboxLoading && !inbox.length ? (
+                  <RowSkeleton />
+                ) : inbox.length ? (
                   <ul className="divide-y divide-[#F0EEF6]">
                     {inbox.map((item) => {
                       const conversationId = String(item.conversation?._id || "");
@@ -1218,14 +1253,14 @@ export default function SellerDashboardPage() {
                     })}
                   </ul>
                 ) : (
-                  <div className="px-5 py-10 text-center">
+                  <div className="px-5 py-12 text-center">
                     <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#ECE6FF] text-[#6B3DF5]"><Icon d={I.chat} /></div>
                     <p className="mt-3 text-sm font-bold text-slate-800">No buyer messages yet</p>
-                    <p className="mt-1 text-sm text-slate-500">New messages from buyers will appear here and arrive on Telegram in real time.</p>
+                    <p className="mx-auto mt-1 max-w-xs text-sm text-slate-500">New messages from buyers will appear here and arrive on Telegram in real time.</p>
                   </div>
                 )}
               </section>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -1256,13 +1291,16 @@ export default function SellerDashboardPage() {
         }}
       />
 
+      {/* ───── Mobile bottom tab bar ───── */}
+      <BottomNav tabs={tabs} activeTab={activeTab} onChange={selectTab} unread={inbox.length} hidden={Boolean(sheet)} />
+
       {/* ───── Mobile floating add button (pill that collapses to a circle on scroll) ───── */}
       <button
         type="button"
         onClick={() => setSheet({ type: "quick" })}
         aria-label="Add a product"
-        className={`k-press k-fabbtn fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center rounded-full bg-[#6B3DF5] px-[15px] text-white shadow-[0_14px_28px_-8px_rgba(107,61,245,.7)] sm:hidden ${
-          menuOpen || activeTab === "messages" ? "k-fab-hide" : ""
+        className={`k-press k-fabbtn fixed bottom-[calc(5.9rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex h-14 items-center rounded-full bg-[#6B3DF5] px-[15px] text-white shadow-[0_14px_28px_-8px_rgba(107,61,245,.7)] sm:hidden ${
+          menuOpen || sheet || activeTab === "messages" ? "k-fab-hide" : ""
         }`}
         data-collapsed={scrolled}
       >
@@ -1282,11 +1320,64 @@ export default function SellerDashboardPage() {
       )}
 
       {notice && (
-        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-4 sm:bottom-8">
+        <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(6.6rem+env(safe-area-inset-bottom))] z-[60] flex justify-center px-4 sm:bottom-8">
           <p className="k-toast rounded-full bg-[#17141F] px-4 py-2.5 text-sm font-semibold text-white shadow-xl">{notice}</p>
         </div>
       )}
     </main>
+  );
+}
+
+/* ───────────── Bottom tab bar (mobile) ───────────── */
+function BottomNav({
+  tabs,
+  activeTab,
+  onChange,
+  unread,
+  hidden,
+}: {
+  tabs: TabDef[];
+  activeTab: TabId;
+  onChange: (tab: TabId) => void;
+  unread: number;
+  hidden: boolean;
+}) {
+  const index = Math.max(0, tabs.findIndex((t) => t.id === activeTab));
+  return (
+    <nav
+      aria-label="Seller dashboard sections"
+      className={`k-bnav fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 sm:hidden ${hidden ? "k-bnav-hide" : ""}`}
+    >
+      <div className="relative grid grid-cols-4 rounded-[26px] bg-white/90 p-1.5 shadow-[0_18px_40px_-14px_rgba(23,20,31,.4)] ring-1 ring-[#E9E6F1] backdrop-blur-xl">
+        <span
+          aria-hidden
+          className="k-slide absolute inset-y-1.5 left-1.5 rounded-[20px] bg-[#17141F]"
+          style={{ width: "calc((100% - 0.75rem) / 4)", transform: `translateX(${index * 100}%)` }}
+        />
+        {tabs.map((tab) => {
+          const active = tab.id === activeTab;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onChange(tab.id)}
+              aria-current={active ? "page" : undefined}
+              className={`k-press relative z-10 flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-bold transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B3DF5] ${
+                active ? "text-white" : "text-slate-500"
+              }`}
+            >
+              <span className={`relative transition-transform duration-500 [transition-timing-function:cubic-bezier(.34,1.56,.64,1)] ${active ? "-translate-y-px scale-110" : ""}`}>
+                <Icon d={tab.d} size={21} stroke={active ? 2.3 : 1.9} />
+                {tab.id === "messages" && unread > 0 && !active && (
+                  <i className="k-pop absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#6B3DF5] ring-2 ring-white" />
+                )}
+              </span>
+              <span className="max-w-full truncate px-1">{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
   );
 }
 
@@ -1311,6 +1402,41 @@ function ShuriPreview() {
   );
 }
 
+/* ───────────── Loading skeletons ───────────── */
+function ProductSkeletonGrid() {
+  return (
+    <ul aria-hidden className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 sm:gap-4 sm:p-5 lg:grid-cols-4">
+      {[0, 1, 2, 3].map((i) => (
+        <li key={i} className="overflow-hidden rounded-3xl ring-1 ring-[#E9E6F1]">
+          <div className="k-shimmer aspect-square" />
+          <div className="space-y-2 p-3">
+            <div className="k-shimmer h-3 w-4/5 rounded-full" />
+            <div className="k-shimmer h-3 w-2/5 rounded-full" />
+            <div className="k-shimmer h-10 w-full rounded-xl" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RowSkeleton() {
+  return (
+    <ul aria-hidden className="divide-y divide-[#F0EEF6]">
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
+          <div className="k-shimmer h-12 w-12 shrink-0 rounded-2xl" />
+          <div className="flex-1 space-y-2">
+            <div className="k-shimmer h-3 w-3/5 rounded-full" />
+            <div className="k-shimmer h-3 w-2/5 rounded-full" />
+          </div>
+          <div className="k-shimmer h-5 w-14 rounded-full" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ───────────── Mobile drawer ───────────── */
 function MobileDrawer({
   open,
@@ -1332,7 +1458,7 @@ function MobileDrawer({
 }: {
   open: boolean;
   onClose: () => void;
-  tabs: { id: TabId; label: string; d: string }[];
+  tabs: TabDef[];
   activeTab: TabId;
   onChange: (tab: TabId) => void;
   unread: number;
@@ -1620,7 +1746,7 @@ function Stat({
   );
   const cls = "k-enter block w-full min-w-0 rounded-3xl bg-white p-3.5 text-left ring-1 ring-[#E9E6F1] sm:p-5";
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${cls} k-press`} style={stagger(i)}>
+    <button type="button" onClick={onClick} className={`${cls} k-press k-lift`} style={stagger(i)}>
       {body}
     </button>
   ) : (
@@ -1647,9 +1773,10 @@ function Row({ icon, label, value }: { icon: string; label: string; value: strin
 /* ───────────── Motion ─────────────
    One spring easing is used everywhere so the page moves like a single
    Figma prototype. Smart-animate moments: the hamburger morphs into an X,
-   the nav highlight glides between items, the page steps back behind the
-   drawer, and the Shuri AI preview fills itself in. The page-load entrance
-   plays once; after that, motion only answers what the person does. */
+   the nav highlights glide between items (top bar, bottom bar and drawer),
+   the page steps back behind the drawer, and the Shuri AI preview fills
+   itself in. Entrance animations use "backwards" fill so hover and press
+   transforms still work once they finish. */
 const CSS = `
 @font-face {
   font-family: 'Lufga';
@@ -1691,25 +1818,24 @@ const CSS = `
 @keyframes k-toast { from { opacity: 0; transform: translateY(14px) scale(.92); } to { opacity: 1; transform: none; } }
 @keyframes k-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes k-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes k-pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes k-pop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes k-bubble { from { opacity: 0; transform: translateY(8px) scale(.94); } to { opacity: 1; transform: none; } }
-@keyframes k-drift { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-12px,10px,0) scale(1.06); } }
 @keyframes k-float-soft { 0%,100% { transform: translateY(0) rotate(1.5deg); } 50% { transform: translateY(-8px) rotate(-1deg); } }
 @keyframes k-orb { 0% { box-shadow: 0 0 0 0 rgba(107,61,245,.35); } 70%,100% { box-shadow: 0 0 0 12px rgba(107,61,245,0); } }
 @keyframes k-type { 0% { transform: scaleX(0); } 25%,85% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
 @keyframes k-ready { 0%,45% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.12); } 70%,88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.6); } }
 @keyframes k-bolt { 0%,100% { transform: rotate(0); } 15% { transform: rotate(-12deg) scale(1.08); } 30% { transform: rotate(10deg) scale(1.08); } 45% { transform: rotate(0); } }
+@keyframes k-bnav-in { from { opacity: 0; transform: translateY(40px) scale(.96); } to { opacity: 1; transform: none; } }
 
-.k-enter { animation: k-enter .6s var(--smooth) both; animation-delay: calc(var(--i, 0) * 80ms); }
-.k-tab-fwd { animation: k-tab-fwd .4s var(--smooth) both; }
-.k-tab-back { animation: k-tab-back .4s var(--smooth) both; }
+.k-enter { animation: k-enter .6s var(--smooth) backwards; animation-delay: calc(var(--i, 0) * 80ms); }
+.k-tab-fwd { animation: k-tab-fwd .4s var(--smooth) backwards; }
+.k-tab-back { animation: k-tab-back .4s var(--smooth) backwards; }
 .k-pulse { animation: k-pulse 1.8s ease-out infinite; }
 .k-spin { display: inline-block; animation: k-spin .8s linear infinite; }
-.k-toast { animation: k-toast .4s var(--spring) both; }
-.k-grow { transform-origin: left; animation: k-grow .9s var(--smooth) both .2s; }
-.k-pop { animation: k-pop .45s var(--spring) both; }
-.k-bubble { animation: k-bubble .35s var(--spring) both; }
-.k-drift { animation: k-drift 12s ease-in-out infinite; }
+.k-toast { animation: k-toast .4s var(--spring) backwards; }
+.k-grow { transform-origin: left; animation: k-grow .9s var(--smooth) .2s backwards; }
+.k-pop { animation: k-pop .45s var(--spring) backwards; }
+.k-bubble { animation: k-bubble .35s var(--spring) backwards; }
 .k-float-soft { animation: k-float-soft 7s ease-in-out infinite; }
 .k-orb { animation: k-orb 2.4s ease-out infinite; }
 .k-type { transform-origin: left; animation: k-type 5s var(--smooth) infinite; }
@@ -1717,8 +1843,12 @@ const CSS = `
 .k-ready { animation: k-ready 5s var(--spring) infinite; }
 .k-bolt { animation: k-bolt 2.8s ease-in-out infinite; }
 .k-slide { transition: transform .55s var(--spring); }
-.k-press { transition: transform .25s var(--spring), background-color .25s ease, opacity .25s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.k-press { transition: transform .25s var(--spring), background-color .25s ease, opacity .25s ease, box-shadow .3s ease; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .k-press:active { transform: scale(.94); }
+@media (hover: hover) and (min-width: 640px) {
+  .k-lift:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -20px rgba(91,47,224,.45); }
+  .k-lift:active { transform: scale(.98); }
+}
 .k-shimmer {
   background: linear-gradient(100deg, #e9e6f1 30%, #f7f5fc 50%, #e9e6f1 70%);
   background-size: 200% 100%;
@@ -1749,8 +1879,12 @@ const CSS = `
 .k-page[data-push="true"] { transform: scale(.95) translateX(-14px); opacity: .55; filter: blur(1.5px); }
 @media (min-width: 640px) { .k-page[data-push="true"] { transform: none; opacity: 1; filter: none; } }
 
+/* Bottom tab bar: rises in on load, slides away when a sheet is open */
+.k-bnav { transition: transform .5s var(--spring), opacity .3s ease; animation: k-bnav-in .7s var(--spring) .2s backwards; padding-bottom: 0; }
+.k-bnav.k-bnav-hide { transform: translateY(140%); opacity: 0; pointer-events: none; }
+
 /* Floating add button: pill that collapses to a circle on scroll */
-.k-fabbtn { transition: transform .5s var(--spring), opacity .3s ease, background-color .25s ease; animation: k-pop .6s var(--spring) both .3s; }
+.k-fabbtn { transition: transform .5s var(--spring), opacity .3s ease, background-color .25s ease; animation: k-pop .6s var(--spring) .4s backwards; }
 .k-fab-label { max-width: 120px; margin-left: 8px; opacity: 1; overflow: hidden; transition: max-width .45s var(--spring), margin .45s var(--spring), opacity .25s ease; }
 .k-fabbtn[data-collapsed="true"] .k-fab-label { max-width: 0; margin-left: 0; opacity: 0; }
 .k-fabbtn.k-fab-hide { transform: translateY(120px) scale(.6); opacity: 0; pointer-events: none; }
@@ -1762,11 +1896,11 @@ html { overscroll-behavior-y: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .k-enter, .k-tab-fwd, .k-tab-back, .k-pulse, .k-spin, .k-toast, .k-grow, .k-pop, .k-bubble, .k-shimmer, .k-fabbtn,
-  .k-drift, .k-float-soft, .k-orb, .k-type, .k-ready, .k-bolt { animation: none !important; }
+  .k-enter, .k-tab-fwd, .k-tab-back, .k-pulse, .k-spin, .k-toast, .k-grow, .k-pop, .k-bubble, .k-shimmer, .k-fabbtn, .k-bnav,
+  .k-float-soft, .k-orb, .k-type, .k-ready, .k-bolt { animation: none !important; }
   .k-type { transform: none; }
   .k-ready { opacity: 1; }
-  .k-slide, .k-press, .k-panel, .k-backdrop, .k-page, .k-burger span, .k-fab-label, .k-drawer-item { transition: none !important; }
+  .k-slide, .k-press, .k-panel, .k-backdrop, .k-page, .k-burger span, .k-fab-label, .k-drawer-item, .k-bnav { transition: none !important; }
   .k-drawer-item { opacity: 1; transform: none; }
 }
 `;

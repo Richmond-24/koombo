@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, ReactNode, TouchEvent as ReactTouchEvent }
 import Link from 'next/link';
 import SiteHeader from './SiteHeader';
 
-const SELLER_SIGNUP_ROUTE = '/lister';
+const SELLER_SIGNUP_ROUTE = '/seller';
 
 /* =========================================================
    ICONS
@@ -273,14 +273,14 @@ function HeroImage({ mode = 'shop' }: { mode?: Mode }) {
         {current && (
           <div
             key={`${mode}-${current.src}`}
-            className="koombo-card-in absolute bottom-[60px] left-3 right-3 z-30 sm:bottom-6 sm:left-6 sm:right-auto sm:w-[340px]"
+            className="koombo-card-in absolute bottom-[72px] left-3 right-3 z-30 sm:bottom-6 sm:left-6 sm:right-auto sm:w-[360px]"
           >
-            <div className="flex items-center gap-3 rounded-2xl border border-white/50 bg-white/85 p-2.5 shadow-[0_18px_40px_-12px_rgba(20,8,50,0.5)] backdrop-blur-2xl sm:gap-4 sm:rounded-[22px] sm:p-3.5">
-              <img src={current.src} alt="" draggable={false} className="h-12 w-12 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
+            <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/50 bg-white/90 p-2.5 shadow-[0_18px_40px_-12px_rgba(20,8,50,0.5)] backdrop-blur-2xl sm:gap-4 sm:rounded-[22px] sm:p-3.5">
+              <img src={current.src} alt="" draggable={false} className="h-11 w-11 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-[#24133F] sm:text-base">{current.title}</p>
-                <p className="truncate text-xs text-[#5B5670] sm:text-sm">{current.note}</p>
-                <p className="mt-0.5 text-sm font-extrabold text-[#4C1D95] sm:text-base">{current.meta}</p>
+                <p className="break-words text-sm font-bold leading-snug text-[#24133F] sm:text-base">{current.title}</p>
+                <p className="mt-0.5 whitespace-normal break-words text-[11px] leading-snug text-[#5B5670] sm:text-sm">{current.note}</p>
+                <p className="mt-1 text-sm font-extrabold text-[#4C1D95] sm:text-base">{current.meta}</p>
               </div>
               {mode === 'shop' ? (
                 <button
@@ -288,7 +288,7 @@ function HeroImage({ mode = 'shop' }: { mode?: Mode }) {
                   onClick={() => setLiked((l) => ({ ...l, [current.src]: !l[current.src] }))}
                   aria-pressed={!!liked[current.src]}
                   aria-label={liked[current.src] ? 'Remove from saved' : 'Save product'}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4C1D95] ${liked[current.src] ? 'border-[#4C1D95] bg-[#4C1D95] text-white' : 'border-[#E4DFF0] bg-white text-[#4C1D95] hover:bg-[#F3EEFB]'}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4C1D95] sm:h-10 sm:w-10 ${liked[current.src] ? 'border-[#4C1D95] bg-[#4C1D95] text-white' : 'border-[#E4DFF0] bg-white text-[#4C1D95] hover:bg-[#F3EEFB]'}`}
                 >
                   <Heart />
                 </button>
@@ -365,7 +365,7 @@ export default function KoomboHero({ onSignIn, onSignUp, onSearch, onExplore, on
   const navLinks = [
     { name: 'Home', href: '/', I: Home },
     { name: 'About', href: '/about', I: Users },
-    { name: 'Connector', href: '/lister/connectors', I: Radio },
+    { name: 'Connector', href: '/connectors', I: Radio },
     { name: 'Contact Us', href: '/contact', I: Store },
   ];
 
@@ -440,7 +440,7 @@ export default function KoomboHero({ onSignIn, onSignUp, onSearch, onExplore, on
       )}
 
       {/* HERO BODY */}
-      <main id="home" className="px-2 pb-4 pt-[104px] sm:px-4 sm:pb-8 sm:pt-[118px] lg:pt-[122px]">
+      <main id="home" className="px-2 pb-4 pt-3 sm:px-4 sm:pb-8 sm:pt-4 lg:pt-4">
         <section className="mx-auto max-w-[1440px] overflow-hidden rounded-[20px] bg-[#4C1D95] px-2 pb-2 pt-7 sm:rounded-[28px] sm:px-8 sm:pb-7 sm:pt-10 lg:px-12 lg:pb-8 lg:pt-12">
 
           {/* Shop / Sell toggle */}

@@ -38,7 +38,7 @@ export default function KoomboRiderSignup({
   onRegisterClick?: () => void;
 }) {
   return (
-    <main
+    <section
       id="rider"
       className="relative min-h-screen w-full overflow-hidden bg-white text-[#24133F] antialiased"
       style={{
@@ -89,10 +89,10 @@ export default function KoomboRiderSignup({
 
           {/* RIGHT: TEXT. Starts at 40% so it sits right next to the slanted edge */}
           <div className="relative z-10 flex flex-col justify-center px-6 pb-10 pt-8 sm:px-10 lg:ml-[40%] lg:min-h-[760px] lg:w-[60%] lg:py-16 lg:pl-12 lg:pr-[4vw]">
-            <h1 className="ks-a ks-h1" style={{ animationDelay: ".15s" }}>
+            <h2 className="ks-a ks-h1" style={{ animationDelay: ".15s" }}>
               <span className="ks-h1-purple">Deliver for thousands of</span>
               <span className="ks-h1-dark">local vendors and shoppers</span>
-            </h1>
+            </h2>
 
             <div className="ks-a mt-4 w-full max-w-[640px] lg:mt-6" style={{ animationDelay: ".3s" }}>
               <p
@@ -136,6 +136,6 @@ export default function KoomboRiderSignup({
           </div>
         </section>
       </div>
-    </main>
+    </section>
   );
 }

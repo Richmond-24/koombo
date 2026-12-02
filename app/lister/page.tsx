@@ -5,7 +5,20 @@ import Link from 'next/link';
 import Image from 'next/image';
 import SiteHeader from '../components/SiteHeader';
 import KoomboFooter from '../components/Footer';
-import RiderSceen from '../components/RiderSceen';
+
+/* -------------------------------------------------------------------------- */
+/* HERO PHOTO                                                                 */
+/* Black woman using her phone (Unsplash, Good Faces). To swap the photo,     */
+/* change HERO_PHOTO_ID to any Unsplash photo page ID (the code at the end    */
+/* of its URL, e.g. unsplash.com/photos/<ID>).                                */
+/* -------------------------------------------------------------------------- */
+
+const HERO_PHOTO_ID = 'DavJROC1lBM';
+const hero = (w: number, h: number) =>
+  `https://unsplash.com/photos/${HERO_PHOTO_ID}/download?w=${w}&h=${h}&fit=crop&crop=faces,entropy&q=75`;
+
+/* Height of the fixed site header on desktop. */
+const HEADER_LG = '90px';
 
 /* -------------------------------------------------------------------------- */
 /* ICONS                                                                      */
@@ -38,10 +51,21 @@ function TelegramIcon({ className }: { className?: string }) {
   );
 }
 
-function ArrowUpRightIcon({ className }: { className?: string }) {
+function WhatsAppIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+    </svg>
+  );
+}
+
+function StoreIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 9l1.5-5h15L21 9" />
+      <path d="M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0" />
+      <path d="M5 12v8h14v-8" />
+      <path d="M10 20v-4h4v4" />
     </svg>
   );
 }
@@ -65,6 +89,70 @@ function BoltIcon({ className }: { className?: string }) {
 }
 
 /* -------------------------------------------------------------------------- */
+/* SMALL SHARED PIECES                                                        */
+/* -------------------------------------------------------------------------- */
+
+function SetupTag({ className = '' }: { className?: string }) {
+  return (
+    <p
+      className={`inline-flex items-center gap-2.5 rounded-lg bg-white py-1 pl-1 pr-3.5 text-[13px] font-extrabold text-[#2E1065] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] ${className}`}
+    >
+      <span className="grid h-7 w-7 place-items-center rounded-md bg-[#6B21A8] text-white">
+        <StoreIcon className="h-4 w-4" />
+      </span>
+      Koombo Seller Setup
+    </p>
+  );
+}
+
+/* Compact pill used on mobile (one row of three, wraps cleanly on narrow phones) */
+function MobileChip({
+  icon,
+  iconBg,
+  label,
+}: {
+  icon: React.ReactNode;
+  iconBg: string;
+  label: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 text-[13px] font-bold text-[#1a1a1a] shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)]">
+      <span className={`grid h-7 w-7 place-items-center rounded-full text-white ${iconBg}`}>{icon}</span>
+      {label}
+    </span>
+  );
+}
+
+/* Card used on the desktop image panel */
+function DesktopChip({
+  icon,
+  iconBg,
+  eyebrow,
+  eyebrowColor,
+  label,
+}: {
+  icon: React.ReactNode;
+  iconBg: string;
+  eyebrow: string;
+  eyebrowColor: string;
+  label: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-white/40 bg-white/90 px-3.5 py-2.5 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.3)] backdrop-blur-md xl:px-4 xl:py-3">
+      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white xl:h-10 xl:w-10 ${iconBg}`}>
+        {icon}
+      </div>
+      <div className="text-left">
+        <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: eyebrowColor }}>
+          {eyebrow}
+        </p>
+        <p className="whitespace-nowrap text-[13px] font-extrabold text-[#1a1a1a] xl:text-sm">{label}</p>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
 /* SHARED LOGIN FORM (used by the desktop panel and the mobile sheet)         */
 /* -------------------------------------------------------------------------- */
 
@@ -81,24 +169,24 @@ function LoginForm({ mobile = false }: { mobile?: boolean }) {
     <>
       <button
         type="button"
-        className={`flex w-full items-center justify-center gap-3 rounded-xl border border-[#dcdcdc] bg-white text-base font-semibold text-[#333] shadow-sm transition hover:bg-gray-50 active:scale-[0.98] ${
-          mobile ? 'h-12 animate-fade-up delay-200' : 'mt-8 py-3.5 animate-fade-up delay-300'
+        className={`flex w-full items-center justify-center gap-3 rounded-xl border border-[#dcdcdc] bg-white text-base font-semibold text-[#333] shadow-sm transition hover:bg-gray-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B21A8] ${
+          mobile ? 'h-12 animate-fade-up delay-200' : 'h-[52px] animate-fade-up delay-300'
         }`}
       >
         <GoogleIcon />
         Login with Google
       </button>
 
-      <div className={`relative ${mobile ? 'my-5 animate-fade-up delay-300' : 'my-8 animate-fade-up delay-300'}`}>
+      <div className={`relative ${mobile ? 'my-5' : 'my-7'} animate-fade-up delay-300`}>
         <div className="absolute inset-0 flex items-center">
           <div className="w-full border-t border-[#e0e0e0]" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-white px-3 text-[#888]">or</span>
+          <span className="bg-white px-3 text-[#6b6b6b]">or</span>
         </div>
       </div>
 
-      <form className={`space-y-4 sm:space-y-5 ${mobile ? 'animate-fade-up delay-400' : 'animate-fade-up delay-400'}`} onSubmit={(e) => e.preventDefault()}>
+      <form className="animate-fade-up delay-400 space-y-4 sm:space-y-5" onSubmit={(e) => e.preventDefault()}>
         <div>
           <label htmlFor={emailId} className="mb-1.5 block text-sm font-semibold text-[#1a1a1a]">
             Email address
@@ -108,7 +196,7 @@ function LoginForm({ mobile = false }: { mobile?: boolean }) {
             id={emailId}
             autoComplete="email"
             placeholder="Enter your email"
-            className={`${field} ${mobile ? 'h-12' : 'py-3.5'}`}
+            className={`${field} h-12 lg:h-[52px]`}
           />
         </div>
 
@@ -122,7 +210,7 @@ function LoginForm({ mobile = false }: { mobile?: boolean }) {
               id={passId}
               autoComplete="current-password"
               placeholder="Enter your password"
-              className={`${field} pr-12 ${mobile ? 'h-12' : 'py-3.5'}`}
+              className={`${field} h-12 pr-12 lg:h-[52px]`}
             />
             <button
               type="button"
@@ -138,9 +226,7 @@ function LoginForm({ mobile = false }: { mobile?: boolean }) {
 
         <button
           type="submit"
-          className={`btn-sheen relative w-full overflow-hidden rounded-xl bg-[#6B21A8] text-base font-bold text-white shadow-[0_12px_26px_-10px_rgba(107,33,168,0.7)] transition-all hover:bg-[#581c87] active:scale-[0.98] ${
-            mobile ? 'h-12' : 'py-3.5'
-          }`}
+          className="btn-sheen relative h-12 w-full overflow-hidden rounded-xl bg-[#6B21A8] text-base font-bold text-white shadow-[0_12px_26px_-10px_rgba(107,33,168,0.7)] transition-all hover:bg-[#581c87] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B21A8] focus-visible:ring-offset-2 lg:h-[52px]"
         >
           Login with email
         </button>
@@ -155,42 +241,29 @@ function LoginForm({ mobile = false }: { mobile?: boolean }) {
 
 export default function SellerGateway() {
   return (
-    <div className="min-h-screen bg-white font-sans text-[#1a1a1a]">
-      {/* LUFGA FONT & ANIMATIONS INJECTION */}
+    <div className="min-h-[100dvh] overflow-x-hidden bg-white font-sans text-[#1a1a1a]">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Lufga:wght@400;500;600;700;800;900&display=swap');
-
         .font-lufga {
           font-family: 'Lufga', ui-sans-serif, system-ui, sans-serif;
         }
 
-        /* Entrance Animations */
         @keyframes fade-up {
           from { opacity: 0; transform: translateY(24px); }
           to   { opacity: 1; transform: translateY(0); }
         }
+        @keyframes fade-in {
+          from { opacity: 0; }
+          to   { opacity: 1; }
+        }
         .animate-fade-up { animation: fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .animate-fade-in { animation: fade-in 0.9s ease-out both; }
         .delay-100 { animation-delay: 0.1s; }
         .delay-200 { animation-delay: 0.2s; }
         .delay-300 { animation-delay: 0.3s; }
         .delay-400 { animation-delay: 0.4s; }
         .delay-500 { animation-delay: 0.5s; }
         .delay-600 { animation-delay: 0.6s; }
-        .delay-700 { animation-delay: 0.7s; }
 
-        /* Continuous Floating Animations */
-        @keyframes float-slow {
-          0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
-          50% { transform: translate(-50%, -50%) translateY(-15px); }
-        }
-        @keyframes float-fast {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
-        }
-        .animate-float-center { animation: float-slow 7s ease-in-out infinite; }
-        .animate-float-card { animation: float-fast 5s ease-in-out infinite; }
-
-        /* ---------- Mobile-only motion ---------- */
         @keyframes sheet-up {
           from { opacity: 0; transform: translateY(60px); }
           to   { opacity: 1; transform: translateY(0); }
@@ -199,35 +272,14 @@ export default function SellerGateway() {
           from { opacity: 0; transform: translateY(110%); }
           to   { opacity: 1; transform: translateY(0); }
         }
-        @keyframes chip-pop {
-          0%   { opacity: 0; transform: translateY(14px) scale(0.85); }
-          70%  { opacity: 1; transform: translateY(-3px) scale(1.04); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        @keyframes ken-burns {
-          from { transform: scale(1.02); }
-          to   { transform: scale(1.14); }
-        }
         @keyframes sheen {
           0%   { transform: translateX(-130%) skewX(-18deg); }
           60%, 100% { transform: translateX(260%) skewX(-18deg); }
         }
-        @keyframes live-dot {
-          0%   { box-shadow: 0 0 0 0 rgba(34,197,94,.65); }
-          70%  { box-shadow: 0 0 0 8px rgba(34,197,94,0); }
-          100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
-        }
-        @keyframes handle-nudge {
-          0%, 100% { transform: scaleX(1); }
-          50% { transform: scaleX(1.35); }
-        }
 
         .animate-sheet-up { animation: sheet-up .9s cubic-bezier(0.16, 1, 0.3, 1) .15s both; }
-        .animate-ken { animation: ken-burns 14s ease-out both alternate infinite; }
-        .animate-chip { animation: chip-pop .7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-        .animate-live { animation: live-dot 1.8s ease-out infinite; }
-        .animate-handle { animation: handle-nudge 2.6s ease-in-out 1.2s infinite; }
-        .word-mask { display: block; overflow: hidden; }
+        /* padding-bottom stops the mask clipping descenders */
+        .word-mask { display: block; overflow: hidden; padding-bottom: .08em; }
         .word-mask > span { display: block; animation: word-rise .8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
         .btn-sheen::after {
@@ -250,69 +302,50 @@ export default function SellerGateway() {
 
       <SiteHeader />
 
-      {/* MAIN: stacked mobile design, split-screen desktop design */}
-      <main className="lg:flex lg:min-h-[calc(100vh-80px)] lg:flex-row lg:pt-[130px]">
+      <main className="lg:flex lg:flex-row lg:items-start lg:pt-[90px]">
 
-        {/* ============================ MOBILE (below lg) ============================ */}
+        {/* ============================ MOBILE / TABLET (below lg) ============================ */}
         <div className="lg:hidden">
-          {/* Image hero */}
-          <section className="relative isolate overflow-hidden bg-[#2E1065] px-5 pb-14 pt-[104px] text-white sm:px-8 sm:pt-[120px]">
+          <section className="relative isolate overflow-hidden bg-[#2E1065] px-5 pb-16 pt-[104px] text-white sm:px-10 sm:pt-[120px]">
             <img
-              src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=1400&auto=format&fit=crop"
+              src={hero(800, 1000)}
+              srcSet={`${hero(480, 600)} 480w, ${hero(800, 1000)} 800w, ${hero(1200, 1500)} 1200w`}
+              sizes="100vw"
               alt=""
-              className="animate-ken absolute inset-0 -z-10 h-full w-full object-cover"
+              loading="lazy"
+              style={{ objectPosition: 'center 30%' }}
+              className="animate-fade-in absolute inset-0 -z-10 h-full w-full object-cover"
             />
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(20,8,50,0.55)_0%,rgba(20,8,50,0.45)_40%,rgba(20,8,50,0.85)_100%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(20,8,50,0.55)_0%,rgba(20,8,50,0.45)_40%,rgba(20,8,50,0.88)_100%)]"
             />
 
-            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-md">
-              <span className="animate-live h-2 w-2 rounded-full bg-[#22C55E]" />
-              Koombo Seller Portal
-            </p>
+            {/* Same width as the form sheet so both line up on tablets */}
+            <div className="mx-auto w-full max-w-md md:max-w-lg">
+              <SetupTag className="animate-fade-up" />
 
-            <h2 className="font-lufga mt-4 text-[2.15rem] font-black leading-[1.05] tracking-[-0.03em] min-[400px]:text-[2.4rem] sm:text-5xl">
-              <span className="word-mask"><span style={{ animationDelay: '.15s' }}>List smarter.</span></span>
-              <span className="word-mask"><span style={{ animationDelay: '.3s' }}>Sell faster.</span></span>
-            </h2>
+              <h2 className="font-lufga mt-4 text-[2.25rem] font-black leading-[1.05] tracking-[-0.03em] min-[400px]:text-[2.5rem] sm:text-5xl">
+                <span className="word-mask"><span style={{ animationDelay: '.15s' }}>List smarter.</span></span>
+                <span className="word-mask"><span style={{ animationDelay: '.3s' }}>Sell faster.</span></span>
+              </h2>
 
-            <p className="animate-fade-up delay-400 mt-3 max-w-[22rem] text-[15px] leading-6 text-white/85 sm:max-w-md sm:text-base">
-              Create listings with Shuri AI and get order alerts straight to Telegram.
-            </p>
+              <p className="animate-fade-up delay-400 mt-3 max-w-[22rem] text-[15px] leading-6 text-white/90 sm:max-w-md sm:text-base">
+                Create listings with Shuri AI and get orders and messages straight on Telegram and WhatsApp.
+              </p>
 
-            {/* Animated feature chips */}
-            <div className="mt-6 flex flex-wrap gap-2.5">
-              <div className="animate-chip delay-500">
-                <div className="animate-float-card flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 text-left shadow-[0_14px_30px_-10px_rgba(0,0,0,0.5)]">
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#6B21A8] text-white">
-                    <SparklesIcon className="h-4 w-4" />
-                  </span>
-                  <span className="leading-tight">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#6B21A8]">Shuri AI</span>
-                    <span className="block text-[13px] font-extrabold text-[#1a1a1a]">Instant listings</span>
-                  </span>
-                </div>
-              </div>
-
-              <div className="animate-chip delay-700">
-                <div className="animate-float-card flex items-center gap-2.5 rounded-2xl bg-white px-3 py-2.5 text-left shadow-[0_14px_30px_-10px_rgba(0,0,0,0.5)]" style={{ animationDelay: '1s' }}>
-                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#0088cc] text-white">
-                    <TelegramIcon className="h-4 w-4" />
-                  </span>
-                  <span className="leading-tight">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#0088cc]">Instant</span>
-                    <span className="block text-[13px] font-extrabold text-[#1a1a1a]">Telegram alerts</span>
-                  </span>
-                </div>
+              <div className="animate-fade-up delay-500 mt-5 flex flex-wrap gap-2">
+                <MobileChip icon={<SparklesIcon className="h-4 w-4" />} iconBg="bg-[#6B21A8]" label="Shuri AI listings" />
+                <MobileChip icon={<TelegramIcon className="h-4 w-4" />} iconBg="bg-[#0088cc]" label="Telegram orders" />
+                <MobileChip icon={<WhatsAppIcon className="h-4 w-4" />} iconBg="bg-[#25D366]" label="WhatsApp messages" />
               </div>
             </div>
           </section>
 
           {/* Form sheet overlapping the hero */}
-          <section className="animate-sheet-up relative -mt-7 rounded-t-[28px] bg-white px-5 pb-10 pt-3 shadow-[0_-18px_40px_-20px_rgba(20,8,50,0.45)] sm:px-8">
-            <div className="mx-auto w-full max-w-md">
-              <span aria-hidden className="animate-handle mx-auto mb-5 block h-1.5 w-10 rounded-full bg-[#E4DFF0]" />
+          <section className="animate-sheet-up relative -mt-8 rounded-t-[28px] bg-white px-5 pb-10 pt-3 shadow-[0_-18px_40px_-20px_rgba(20,8,50,0.45)] sm:px-8">
+            <div className="mx-auto w-full max-w-md md:max-w-lg">
+              <span aria-hidden className="mx-auto mb-5 block h-1.5 w-10 rounded-full bg-[#E4DFF0]" />
 
               <div className="flex items-center gap-3">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#F5F3FF]">
@@ -320,7 +353,7 @@ export default function SellerGateway() {
                 </span>
                 <div>
                   <h1 className="animate-fade-up delay-100 text-2xl font-bold leading-tight tracking-tight">Welcome back</h1>
-                  <p className="animate-fade-up delay-200 text-sm text-[#5e5e5e]">Log in to your Seller Portal</p>
+                  <p className="animate-fade-up delay-200 text-sm text-[#5e5e5e]">Log in to your Seller Setup</p>
                 </div>
               </div>
 
@@ -328,7 +361,6 @@ export default function SellerGateway() {
                 <LoginForm mobile />
               </div>
 
-              {/* New to Koombo */}
               <div className="animate-fade-up delay-500 mt-7 flex items-center justify-between gap-3 rounded-2xl bg-[#F5F3FF] p-4">
                 <div className="min-w-0">
                   <h3 className="flex items-center gap-1.5 text-[15px] font-bold">
@@ -339,13 +371,13 @@ export default function SellerGateway() {
                 </div>
                 <Link
                   href="/lister/setup"
-                  className="inline-flex h-11 shrink-0 items-center rounded-xl bg-[#1a1a1a] px-5 text-sm font-bold text-white transition active:scale-[0.97] hover:bg-[#333]"
+                  className="inline-flex h-11 shrink-0 items-center rounded-xl bg-[#1a1a1a] px-5 text-sm font-bold text-white transition hover:bg-[#333] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B21A8] focus-visible:ring-offset-2"
                 >
                   Get started
                 </Link>
               </div>
 
-              <p className="animate-fade-up delay-600 mt-6 text-center text-xs leading-relaxed text-[#888]">
+              <p className="animate-fade-up delay-600 mt-6 text-center text-xs leading-relaxed text-[#6b6b6b]">
                 By logging in, you agree to Koombo&apos;s Seller{' '}
                 <Link href="/terms" className="font-semibold text-[#1a1a1a] underline hover:text-[#6B21A8]">
                   Security Terms
@@ -356,27 +388,32 @@ export default function SellerGateway() {
         </div>
 
         {/* ===================== DESKTOP LEFT PANEL: LOGIN FORM ===================== */}
-        <div className="hidden w-1/2 flex-col justify-center px-24 py-12 lg:flex xl:px-32">
+        <div
+          className="hidden w-1/2 flex-col justify-center px-10 py-12 lg:flex xl:px-20 2xl:px-32"
+          style={{ minHeight: `calc(100dvh - ${HEADER_LG})` }}
+        >
           <div className="mx-auto w-full max-w-md">
             <h1 className="animate-fade-up delay-100 text-4xl font-bold tracking-tight text-[#1a1a1a]">Welcome back</h1>
-            <p className="animate-fade-up delay-200 mt-3 text-base text-[#5e5e5e]">Log in to your Koombo Seller Portal</p>
+            <p className="animate-fade-up delay-200 mt-3 text-base text-[#5e5e5e]">Log in to your Koombo Seller Setup</p>
 
-            <LoginForm />
+            <div className="mt-8">
+              <LoginForm />
+            </div>
 
-            <div className="animate-fade-up delay-500 mt-10 flex items-center justify-between border-t border-[#e0e0e0] pt-8">
+            <div className="animate-fade-up delay-500 mt-9 flex items-center justify-between gap-4 border-t border-[#e0e0e0] pt-7">
               <div>
                 <h3 className="text-base font-bold text-[#1a1a1a]">New to Koombo?</h3>
                 <p className="mt-1 text-sm text-[#5e5e5e]">Partner with us today!</p>
               </div>
               <Link
                 href="/lister/setup"
-                className="rounded-lg border border-[#dcdcdc] bg-white px-6 py-2.5 text-sm font-bold text-[#1a1a1a] transition hover:border-[#bbb] hover:bg-gray-50"
+                className="shrink-0 rounded-lg border border-[#dcdcdc] bg-white px-6 py-2.5 text-sm font-bold text-[#1a1a1a] transition hover:border-[#bbb] hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B21A8]"
               >
                 Get started
               </Link>
             </div>
 
-            <p className="animate-fade-up delay-500 mt-8 text-xs leading-relaxed text-[#888]">
+            <p className="animate-fade-up delay-500 mt-7 text-xs leading-relaxed text-[#6b6b6b]">
               By logging in, you agree to Koombo&apos;s Seller{' '}
               <Link href="/terms" className="font-semibold text-[#1a1a1a] underline hover:text-[#6B21A8]">
                 Security Terms
@@ -385,77 +422,66 @@ export default function SellerGateway() {
           </div>
         </div>
 
-        {/* ================= DESKTOP RIGHT PANEL: IMAGE + FLOATING UI ================= */}
-        <div className="relative hidden w-1/2 overflow-hidden lg:flex lg:flex-col lg:items-center lg:justify-center">
+        {/* ================= DESKTOP RIGHT PANEL: IMAGE + OVERLAY (sticky, fills the viewport) ================= */}
+        <div
+          className="relative isolate hidden w-1/2 overflow-hidden bg-[#2E1065] lg:sticky lg:top-[90px] lg:flex lg:items-center lg:justify-center"
+          style={{ height: `calc(100dvh - ${HEADER_LG})` }}
+        >
           <img
-            src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=2070&auto=format&fit=crop"
-            alt="Business manager on phone"
-            className="animate-fade-up absolute inset-0 h-full w-full object-cover"
+            src={hero(1000, 1250)}
+            srcSet={`${hero(800, 1000)} 800w, ${hero(1200, 1500)} 1200w, ${hero(1800, 2250)} 1800w`}
+            sizes="50vw"
+            alt=""
+            loading="lazy"
+            style={{ objectPosition: 'center 25%' }}
+            className="animate-fade-in absolute inset-0 -z-10 h-full w-full object-cover"
           />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/30 to-black/65" />
 
-          <div className="relative z-10 flex max-w-xl flex-col items-center px-8 text-center">
-            <h2 className="font-lufga animate-fade-up delay-100 text-4xl font-black uppercase leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-5xl xl:text-6xl">
+          <div className="flex max-w-xl flex-col items-center px-6 text-center xl:px-8">
+            <SetupTag className="animate-fade-up mb-5" />
+
+            <h2 className="font-lufga animate-fade-up delay-100 text-4xl font-black uppercase leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] xl:text-5xl 2xl:text-6xl">
               List Smarter.<br />Sell Faster.
             </h2>
 
-            <div className="animate-fade-up delay-200 mx-auto mt-6 max-w-lg rounded-2xl border border-white/10 bg-black/40 px-6 py-4 backdrop-blur-md">
-              <p className="text-base font-medium leading-relaxed text-white sm:text-lg">
-                Use <span className="font-bold text-[#b794f6]">Shuri AI</span> to create perfect product listings in seconds. Get instant order notifications directly on Telegram—no extra apps needed.
+            <div className="animate-fade-up delay-200 mx-auto mt-6 max-w-lg rounded-2xl border border-white/10 bg-black/40 px-5 py-3.5 backdrop-blur-md">
+              <p className="text-sm font-medium leading-relaxed text-white xl:text-base">
+                Use <span className="font-bold text-[#c4a5ff]">Shuri AI</span> to create perfect product listings in seconds. Get orders and messages straight on Telegram and WhatsApp, no extra apps needed.
               </p>
             </div>
 
-            <div className="animate-fade-up delay-300 relative mt-16 flex h-[320px] w-full items-center justify-center">
-              <div className="animate-float-center absolute left-1/2 top-1/2 z-0">
-                <div className="relative flex h-28 w-28 items-center justify-center rounded-3xl border border-white/20 bg-white/10 shadow-[0_0_60px_-10px_rgba(107,33,168,0.5)] backdrop-blur-xl">
-                  <Image src="/logo.png" alt="Koombo" width={96} height={96} className="h-14 w-14 object-contain opacity-95" />
-                  <div className="absolute inset-0 animate-ping rounded-3xl border border-[#6B21A8]/40 opacity-30" />
-                </div>
-              </div>
-
-              <div className="animate-float-card absolute right-0 top-0 z-10" style={{ animationDelay: '0.5s' }}>
-                <div className="group flex cursor-default items-center gap-3 rounded-2xl border border-white/40 bg-white/90 px-5 py-4 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.3)] backdrop-blur-md transition-transform duration-300 hover:scale-105">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6B21A8] text-white shadow-lg shadow-[#6B21A8]/30">
-                    <SparklesIcon className="h-5 w-5" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B21A8]">Shuri AI</p>
-                    <p className="text-sm font-extrabold text-[#1a1a1a]">Real-time Listing</p>
-                  </div>
-                  <ArrowUpRightIcon className="h-4 w-4 text-[#888] transition-colors group-hover:text-[#6B21A8]" />
-                </div>
-              </div>
-
-              <div className="animate-float-card absolute bottom-0 left-0 z-10" style={{ animationDelay: '1.2s' }}>
-                <div className="group flex cursor-default items-center gap-3 rounded-2xl border border-white/40 bg-white/90 px-5 py-4 shadow-[0_20px_40px_-10px_rgba(0,0,0,0.3)] backdrop-blur-md transition-transform duration-300 hover:scale-105">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0088cc] text-white shadow-lg shadow-[#0088cc]/30">
-                    <TelegramIcon className="h-5 w-5" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#0088cc]">Instant</p>
-                    <p className="text-sm font-extrabold text-[#1a1a1a]">Telegram Alerts</p>
-                  </div>
-                  <ArrowUpRightIcon className="h-4 w-4 text-[#888] transition-colors group-hover:text-[#0088cc]" />
-                </div>
-              </div>
-
-              <svg className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-30" preserveAspectRatio="none" aria-hidden="true">
-                <line x1="50%" y1="50%" x2="85%" y2="20%" stroke="white" strokeWidth="1" strokeDasharray="4 4" />
-                <line x1="50%" y1="50%" x2="15%" y2="80%" stroke="white" strokeWidth="1" strokeDasharray="4 4" />
-              </svg>
-            </div>
-
-            <div className="animate-fade-up delay-400 mt-8 flex items-center justify-center gap-2 rounded-full border border-white/10 bg-black/40 px-5 py-2.5 backdrop-blur-md">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#0088cc] shadow-[0_0_8px_rgba(0,136,204,0.6)]" />
-              <span className="text-sm font-medium text-white">Powered by Shuri AI • Telegram Integration</span>
+            <div className="animate-fade-up delay-300 mt-7 flex flex-wrap items-center justify-center gap-2.5 xl:gap-3">
+              <DesktopChip
+                icon={<SparklesIcon className="h-5 w-5" />}
+                iconBg="bg-[#6B21A8]"
+                eyebrow="Shuri AI"
+                eyebrowColor="#6B21A8"
+                label="Real-time Listing"
+              />
+              <DesktopChip
+                icon={<TelegramIcon className="h-5 w-5" />}
+                iconBg="bg-[#0088cc]"
+                eyebrow="Orders"
+                eyebrowColor="#0088cc"
+                label="On Telegram"
+              />
+              <DesktopChip
+                icon={<WhatsAppIcon className="h-5 w-5" />}
+                iconBg="bg-[#25D366]"
+                eyebrow="Messages"
+                eyebrowColor="#128C7E"
+                label="On WhatsApp"
+              />
             </div>
           </div>
         </div>
       </main>
 
-      {/* RIDER SCENE: delivery rider, trees and road strip at the bottom of the page */}
-      <RiderSceen />
-
-      <KoomboFooter />
+      {/* FOOTER: hidden on mobile, shown from lg and up */}
+      <div className="hidden lg:block">
+        <KoomboFooter />
+      </div>
     </div>
   );
 }

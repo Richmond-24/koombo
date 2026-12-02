@@ -1,26 +1,67 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
-import { Bot, SendHorizontal, Sparkles, X } from 'lucide-react';
+import { CSSProperties, FormEvent, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { SendHorizontal, X } from 'lucide-react';
 import { useCookieConsent } from './cookies/CookieConsentProvider';
+import { usePathname } from 'next/navigation';
 
 type ChatMessage = {
   role: 'user' | 'assistant';
   text: string;
 };
 
+type ShuriProduct = {
+  id: string;
+  title: string;
+  description?: string;
+  price?: number | null;
+  currency?: string;
+  imageUrl?: string;
+  sellerName?: string;
+  location?: string;
+  availability?: string;
+  productUrl?: string;
+};
+
+/* Shuri's own mark: a shopping bag shaped like a chat bubble, with a play button (live video) inside. */
+function ShuriMark({ className = 'h-6 w-6', accent = '#ffffff' }: { className?: string; accent?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" className={className}>
+      <path
+        d="M18 15v-3a6 6 0 0 1 12 0v3"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M16 15h16a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8H22l-8 6v-6.6A8 8 0 0 1 8 31v-8a8 8 0 0 1 8-8Z"
+        fill="currentColor"
+      />
+      <path d="M21 21.5v9.2a1 1 0 0 0 1.5.86l7.4-4.6a1 1 0 0 0 0-1.72l-7.4-4.6a1 1 0 0 0-1.5.86Z" fill={accent} />
+      <circle cx="39.5" cy="10.5" r="3.5" fill="#5EEAD4" />
+    </svg>
+  );
+}
+
 export default function ShuriChatButton() {
   const { isReady } = useCookieConsent();
+  const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'assistant',
-      text: 'Hi, I\'m Shuri. I can help you discover products, compare sellers, and answer shopping questions on Koombo.',
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [products, setProducts] = useState<ShuriProduct[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  // Tracks the on-screen keyboard on phones so the panel is never hidden behind it.
+  const [viewport, setViewport] = useState<{ height: number; keyboard: number } | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
+  const [sessionId] = useState(() => {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    return `shuri-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  });
+  const pathname = usePathname();
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const handleOpen = () => setIsOpen(true);
@@ -34,16 +75,34 @@ export default function ShuriChatButton() {
     }
   }, [isOpen, messages, isLoading]);
 
-  /* On phones the chat is a full-screen sheet, so stop the page behind it from scrolling */
   useEffect(() => {
-    if (!isOpen || typeof window === 'undefined') return;
-    if (window.matchMedia('(min-width: 640px)').matches) return;
+    if (!isOpen) return;
+    const vv = window.visualViewport;
+    if (!vv) return;
 
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
+    const update = () => {
+      const keyboard = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      // Only react to a real keyboard, not to small browser-chrome or pinch-zoom changes.
+      setViewport(keyboard > 100 ? { height: vv.height, keyboard } : null);
     };
+
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+      setViewport(null);
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [isOpen]);
 
   async function sendMessage(event?: FormEvent) {
@@ -66,6 +125,7 @@ export default function ShuriChatButton() {
         body: JSON.stringify({
           userMessage,
           history: messages.map(({ role, text }) => ({ role, text })),
+          sessionId,
         }),
       });
 
@@ -74,12 +134,12 @@ export default function ShuriChatButton() {
         throw new Error(payload?.error || 'Shuri could not answer right now.');
       }
 
-      setMessages((current) => [...current, { role: 'assistant', text: payload.answer || 'I am ready to help you shop on Koombo.' }]);
+      setMessages((current) => [
+        ...current,
+        { role: 'assistant', text: payload.answer || 'I am ready to help you shop on Koombo.' },
+      ]);
 
-      if (Array.isArray(payload.suggestions) && payload.suggestions.length > 0) {
-        const suggestionsText = `Suggested prompts: ${payload.suggestions.join(' • ')}`;
-        setMessages((current) => [...current, { role: 'assistant', text: suggestionsText }]);
-      }
+      setProducts(Array.isArray(payload.products) ? payload.products.slice(0, 4) : []);
     } catch (error) {
       setMessages((current) => [
         ...current,
@@ -96,27 +156,79 @@ export default function ShuriChatButton() {
     }
   }
 
-  if (!isReady) {
+  const dashboardRoute =
+    pathname.startsWith('/sellers/') ||
+    pathname === '/sellers' ||
+    pathname.startsWith('/seller/') ||
+    pathname.includes('/connectors/dashboard') ||
+    pathname === '/connectors/dashboard';
+
+  if (dashboardRoute) {
     return null;
   }
 
-  return (
-    <div
-      className={
-        isOpen
-          ? /* Phones: full-screen sheet. sm+: floating panel bottom-right */
-            'fixed inset-0 z-[60] flex flex-col sm:inset-auto sm:bottom-5 sm:right-5 sm:items-end sm:gap-3'
-          : 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-5 sm:right-5'
-      }
-    >
+  if (!isReady || !mounted) {
+    return null;
+  }
+
+  const rootStyle = {
+    '--shuri-vh': viewport ? `${viewport.height}px` : undefined,
+    '--shuri-kb': viewport ? `${viewport.keyboard}px` : undefined,
+  } as CSSProperties;
+
+  const widget = (
+    <div className="shuri-root" style={rootStyle}>
       <style>{`
-        @keyframes shuri-ping {
-          0% { transform: scale(1); opacity: 0.55; }
-          80%, 100% { transform: scale(1.9); opacity: 0; }
+        /*
+          Set --shuri-top on :root to your site header height (e.g. :root { --shuri-top: 5rem; })
+          so the chat can never grow underneath it.
+        */
+        .shuri-root {
+          position: fixed;
+          right: max(0.75rem, env(safe-area-inset-right));
+          bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + var(--shuri-kb, 0px));
+          z-index: 10000;
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 0.625rem;
         }
-        .shuri-ping { animation: shuri-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite; }
+        .shuri-panel {
+          width: min(26rem, calc(100vw - max(1.5rem, env(safe-area-inset-left) + env(safe-area-inset-right))));
+          max-width: 26rem;
+          height: min(36rem, calc(var(--shuri-vh, 100dvh) - max(5rem, var(--shuri-top, 5rem)) - 1rem));
+          min-height: min(20rem, calc(var(--shuri-vh, 100dvh) - max(5rem, var(--shuri-top, 5rem)) - 1rem));
+          transform-origin: bottom right;
+          animation: shuri-pop 0.22s ease-out;
+        }
+        @media (min-width: 640px) {
+          .shuri-root {
+            right: max(1.25rem, env(safe-area-inset-right));
+            bottom: calc(1.25rem + var(--shuri-kb, 0px));
+            gap: 0.75rem;
+          }
+          .shuri-panel {
+            width: 24rem;
+            height: min(36rem, calc(var(--shuri-vh, 100dvh) - var(--shuri-top, 5rem) - 6.5rem));
+            min-height: 0;
+          }
+        }
+        @keyframes shuri-pop {
+          from { opacity: 0; transform: translateY(12px) scale(0.96); }
+          to { opacity: 1; transform: none; }
+        }
+        @keyframes shuri-ping {
+          0% { transform: scale(1); opacity: 0.6; }
+          80%, 100% { transform: scale(1.8); opacity: 0; }
+        }
+        @keyframes shuri-float {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-6px); }
+        }
+        .shuri-float { animation: shuri-float 3.2s ease-in-out infinite; }
+        .shuri-ping { animation: shuri-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .shuri-ping { animation: none; }
+          .shuri-ping, .shuri-panel, .shuri-float { animation: none; }
         }
       `}</style>
 
@@ -124,45 +236,58 @@ export default function ShuriChatButton() {
         <div
           role="dialog"
           aria-label="Shuri AI chat"
-          className="flex h-[100dvh] w-full flex-col overflow-hidden bg-white sm:h-[min(36rem,calc(100dvh-7.5rem))] sm:w-[24rem] sm:rounded-[28px] sm:border sm:border-[#CDEAF0] sm:shadow-[0_24px_80px_rgba(8,58,74,0.22)] sm:ring-1 sm:ring-[#CDEAF0]"
+          className="shuri-panel flex flex-col overflow-hidden rounded-[22px] border border-[#CDEAF0] bg-white shadow-[0_20px_60px_rgba(8,58,74,0.30)] sm:rounded-3xl"
         >
-          {/* HEADER: always visible, with a clear close button */}
-          <div className="flex shrink-0 items-center justify-between gap-3 bg-[#0B4F63] px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-white sm:pt-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10">
-                <Sparkles className="h-4 w-4" />
+          {/* HEADER */}
+          <div className="flex shrink-0 items-center justify-between gap-3 bg-[#0B4F63] px-4 py-3 text-white">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 ring-1 ring-white/20">
+                <ShuriMark className="h-6 w-6 text-white" accent="#0B4F63" />
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold">Shuri AI</p>
-                <p className="truncate text-[11px] text-cyan-100">Koombo shopping assistant</p>
+                <p className="truncate text-[15px] font-bold leading-tight">Shuri AI</p>
+                <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs leading-tight text-cyan-100">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" aria-hidden="true" />
+                  Koombo Personal Agent
+                </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close Shuri chat"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/15 transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
           </div>
 
-          {/* MESSAGES: takes the remaining height and scrolls */}
+          {/* MESSAGES */}
           <div
             ref={listRef}
             aria-live="polite"
-            className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F2FAFC] p-3 sm:p-4"
+            className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F2FAFC] p-4"
           >
+            {messages.length === 0 && (
+              <div className="flex min-h-full flex-col items-center justify-center gap-5 px-1 py-2 text-center">
+                <div className="shuri-float grid h-20 w-20 place-items-center rounded-[26px] border-4 border-white bg-[#0B4F63] text-white shadow-[0_12px_30px_rgba(11,79,99,0.35)]">
+                  <ShuriMark className="h-11 w-11" accent="#0B4F63" />
+                </div>
+
+                <div>
+                  <h2 className="text-balance text-[28px] font-extrabold leading-[1.1] tracking-[-0.025em] text-[#0B4F63] sm:text-[30px]">
+                    Hey there! I&apos;m Shuri
+                  </h2>
+                  <p className="mt-2 text-base font-semibold text-[#0E7490]">How can I help you today?</p>
+                  <p className="mx-auto mt-1.5 max-w-[17rem] text-sm leading-snug text-slate-500">
+                    Ask about products, prices or sellers near you.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {messages.map((message, index) => (
               <div
                 key={`${message.role}-${index}`}
                 className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[15px] leading-6 sm:max-w-[85%] sm:text-sm ${
+                  className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-[15px] leading-6 sm:text-sm ${
                     message.role === 'user'
-                      ? 'bg-[#0B4F63] text-white'
-                      : 'bg-white text-[#1F2937] shadow-sm ring-1 ring-[#D6EEF3]'
+                      ? 'rounded-br-md bg-[#0B4F63] text-white'
+                      : 'rounded-bl-md bg-white text-[#1F2937] shadow-sm ring-1 ring-[#D6EEF3]'
                   }`}
                 >
                   {message.text}
@@ -172,76 +297,105 @@ export default function ShuriChatButton() {
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="rounded-2xl bg-white px-3.5 py-2.5 text-sm text-[#475569] shadow-sm ring-1 ring-[#D6EEF3]">
+                <div className="rounded-2xl rounded-bl-md bg-white px-3.5 py-2.5 text-[15px] text-[#475569] shadow-sm ring-1 ring-[#D6EEF3] sm:text-sm">
                   Shuri is thinking…
                 </div>
               </div>
             )}
+
+            {/* Product Cards */}
+            {products.length > 0 && (
+              <div className="grid gap-2">
+                {products.map((product) => (
+                  <a
+                    key={product.id}
+                    href={product.productUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex gap-3 rounded-xl bg-white p-2.5 shadow-sm ring-1 ring-[#D6EEF3] transition-transform duration-200 hover:scale-[1.01]"
+                    aria-label={`View product ${product.title} on Koombo`}
+                  >
+                    {product.imageUrl && product.imageUrl !== '/logo.png' ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={product.imageUrl} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover" />
+                    ) : (
+                      <div className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-[#E5F5F8] text-xs font-bold text-[#0B4F63]">
+                        Koombo
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-[#172033]">{product.title}</p>
+                      {product.price !== null && product.price !== undefined && (
+                        <p className="mt-0.5 text-sm font-extrabold text-[#0B4F63]">
+                          {product.currency || 'GHS'} {Number(product.price).toLocaleString()}
+                        </p>
+                      )}
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        {product.sellerName || 'Koombo seller'}
+                        {product.location ? ` • ${product.location}` : ''}
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* INPUT BAR: pinned to the bottom, clear of the home indicator */}
+          {/* INPUT BAR */}
           <form
             onSubmit={sendMessage}
-            className="flex shrink-0 items-center gap-2 border-t border-[#D6EEF3] bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
+            className="flex shrink-0 items-center gap-2 border-t border-[#D6EEF3] bg-white p-3"
           >
+            {/* 16px text on phones prevents iOS from zooming the page on focus */}
             <input
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="Ask Shuri anything…"
               enterKeyHint="send"
               autoComplete="off"
-              className="h-12 min-w-0 flex-1 rounded-full border border-[#E5E7EB] bg-[#F2FAFC] px-4 text-base text-[#111827] outline-none transition focus:border-[#0B4F63] focus:ring-2 focus:ring-cyan-200 sm:h-11 sm:text-sm"
+              className="h-11 min-w-0 flex-1 rounded-full border border-[#E5E7EB] bg-[#F2FAFC] px-4 text-base text-[#111827] outline-none transition focus:border-[#0B4F63] focus:ring-2 focus:ring-cyan-200 sm:text-sm"
               aria-label="Ask Shuri a question"
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#0B4F63] text-white transition hover:bg-[#0E7490] disabled:cursor-not-allowed disabled:opacity-60 sm:h-11 sm:w-11"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#0B4F63] text-white transition hover:bg-[#0E7490] disabled:cursor-not-allowed disabled:opacity-60"
               aria-label="Send message to Shuri"
             >
-              <SendHorizontal className="h-5 w-5 sm:h-4 sm:w-4" />
+              <SendHorizontal className="h-[18px] w-[18px]" />
             </button>
           </form>
         </div>
       )}
 
+      {/* Launcher: hidden while open on phones (the header has a close button) */}
       {isOpen ? (
-        /* Floating close button: desktop only (phones use the header close button) */
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Close Shuri chat"
-          className="hidden h-16 w-16 place-items-center rounded-full bg-[#0B4F63] text-white shadow-[0_18px_40px_rgba(11,79,99,0.4)] transition duration-200 hover:scale-105 hover:bg-[#0E7490] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 sm:grid"
+          className="hidden h-14 w-14 place-items-center rounded-full border-2 border-white bg-[#0B4F63] text-white shadow-[0_10px_30px_rgba(11,79,99,0.5)] transition duration-200 hover:scale-105 hover:bg-[#0E7490] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 sm:grid"
         >
-          <X className="h-7 w-7" />
+          <X className="h-6 w-6" />
         </button>
       ) : (
-        /* "Ask Shuri" text button.
-           Mobile: label is always visible.
-           Desktop (md+): icon only, label draws out on hover or keyboard focus. */
         <button
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open Shuri chat"
-          className="group flex h-14 items-center rounded-full bg-[#0B4F63] pl-1.5 pr-1.5 text-white shadow-[0_18px_40px_rgba(11,79,99,0.4)] transition-all duration-300 ease-out hover:bg-[#0E7490] hover:shadow-[0_22px_48px_rgba(14,116,144,0.5)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 motion-reduce:transition-none sm:h-16 sm:pl-2 sm:pr-2"
+          className="group flex h-12 items-center rounded-full border-2 border-white bg-[#0B4F63] p-1 pr-4 text-white shadow-[0_0_0_3px_rgba(11,79,99,0.25),0_12px_32px_rgba(11,79,99,0.55)] transition duration-200 hover:scale-105 hover:bg-[#0E7490] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300 motion-reduce:transition-none sm:h-14 sm:p-1.5 sm:pr-5"
         >
-          {/* Icon circle with soft pulse ring */}
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#0B4F63] sm:h-12 sm:w-12">
-            <span
-              aria-hidden
-              className="shuri-ping absolute inset-0 rounded-full bg-cyan-300"
-            />
-            <Bot className="relative h-6 w-6 transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-110" />
+          <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[#0B4F63] sm:h-11 sm:w-11">
+            <span aria-hidden className="shuri-ping absolute inset-0 rounded-full bg-cyan-300" />
+            <ShuriMark className="relative h-6 w-6 text-[#0B4F63] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 sm:h-7 sm:w-7" accent="#ffffff" />
           </span>
-
-          {/* Text that draws out */}
-          <span
-            className="overflow-hidden whitespace-nowrap text-sm font-bold tracking-wide transition-all duration-300 ease-out max-w-[9rem] pl-2.5 pr-3.5 opacity-100 sm:text-base md:max-w-0 md:pl-0 md:pr-0 md:opacity-0 md:group-hover:max-w-[9rem] md:group-hover:pl-3 md:group-hover:pr-4 md:group-hover:opacity-100 md:group-focus-visible:max-w-[9rem] md:group-focus-visible:pl-3 md:group-focus-visible:pr-4 md:group-focus-visible:opacity-100 motion-reduce:transition-none"
-          >
+          <span className="whitespace-nowrap pl-2 text-sm font-extrabold tracking-wide sm:pl-2.5 sm:text-base">
             Ask Shuri
           </span>
         </button>
       )}
     </div>
   );
+
+  return createPortal(widget, document.body);
 }

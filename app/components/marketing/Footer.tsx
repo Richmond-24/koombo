@@ -7,7 +7,7 @@ export default function KoomboFooter() {
       links: [
         { label: 'Shop', href: '/' },
         { label: 'Live Shopping', href: '/rider' },
-        { label: 'Vendors', href: '/lister' },
+        { label: 'Vendors', href: '/seller/setup' },
         { label: 'Mobile App', href: '/watch-demo' },
         { label: 'What\'s New', href: '/about' },
       ],
@@ -15,8 +15,8 @@ export default function KoomboFooter() {
     {
       title: 'Earn with us',
       links: [
-        { label: 'Become a Vendor', href: '/lister' },
-        { label: 'Become a Connector', href: '/lister/connectors' },
+        { label: 'Become a Vendor', href: '/seller' },
+        { label: 'Become a Connector', href: '/connectors' },
         { label: 'Delivery Partners', href: '/rider' },
         { label: 'Affiliate Program', href: '/contact' },
         { label: 'Seller Resources', href: '/seller' },
@@ -180,11 +180,11 @@ export default function KoomboFooter() {
 
             {/* Legal Links */}
             <div className="flex items-center gap-5 text-sm text-white/50">
-              <a href="/contact" className="transition hover:text-[#DDD6FE]">Privacy</a>
+              <a href="/privacy-policy" className="transition hover:text-[#DDD6FE]">Privacy</a>
               <span className="text-white/20">·</span>
-              <a href="/contact" className="transition hover:text-[#DDD6FE]">Terms</a>
+              <a href="/terms" className="transition hover:text-[#DDD6FE]">Terms</a>
               <span className="text-white/20">·</span>
-              <a href="/contact" className="transition hover:text-[#DDD6FE]">Cookies</a>
+              <a href="/cookie-policy" className="transition hover:text-[#DDD6FE]">Cookies</a>
             </div>
           </div>
         </div>

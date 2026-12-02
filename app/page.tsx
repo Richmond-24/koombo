@@ -3,7 +3,7 @@ import KoomboHero from './components/KoomboHero'
 import PartnerPage from './components/PartnerPage'
 import Faq from './components/Faq'
 import Banner from './components/Banner'
-import SellerPage from './components/SellerPage'
+import FeaturedSection from './components/FeaturedSection'
 import KoomboRider from './components/KoomboRider'
 import KoomboConnector from './components/KoomboConnector'
 import Display from './components/Display'
@@ -22,22 +22,22 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName,
     type: 'website',
-    images: [{ url: `${siteUrl}/logo.png`, width: 1200, height: 630, alt: `${siteName} logo` }],
+    images: [{ url: `${siteUrl}/favicon-v2.png?v=20261122`, width: 500, height: 500, alt: `${siteName} favicon` }],
   },
 }
 
 export default function Home() {
   return (
-    <div>
+    <main>
       <KoomboHero />
       <PartnerPage />
-      <SellerPage />
+      <FeaturedSection />
       <Banner />
       <KoomboRider />
       <KoomboConnector />
       <Faq />
       <Display />
       <Footer />
-    </div>
+    </main>
   )
 }

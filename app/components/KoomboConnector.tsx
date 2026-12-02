@@ -3,181 +3,297 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const ACCENT = '#5B21B6';
-const PILL = '#EDE9FE';
+const DEEP = '#35106F';
 
 /* ------------------------------------------------------------------ */
-/* Helpers                                                             */
+/* Hooks                                                               */
 /* ------------------------------------------------------------------ */
 
-type RevealFrom = 'up' | 'left' | 'right' | 'scale';
+function useReducedMotion() {
+  const [reduce, setReduce] = useState(false);
 
-function Reveal({
-  children,
-  delay = 0,
-  from = 'up',
-  className = '',
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  from?: RevealFrom;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduce(mq.matches);
+    const on = () => setReduce(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
+
+  return reduce;
+}
+
+function useInView<T extends Element>({
+  threshold = 0.2,
+  once = true,
+  rootMargin = '0px',
+}: { threshold?: number; once?: boolean; rootMargin?: string } = {}) {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
 
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setShown(true);
+      setInView(true);
       return;
     }
 
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShown(true);
-          io.disconnect();
+          setInView(true);
+          if (once) io.disconnect();
+        } else if (!once) {
+          setInView(false);
         }
       },
-      { threshold: 0.15 }
+      { threshold, rootMargin }
     );
 
     io.observe(el);
-
     return () => io.disconnect();
-  }, []);
+  }, [threshold, once, rootMargin]);
 
-  const hidden =
-    from === 'left'
-      ? '-translate-x-5 opacity-0 sm:-translate-x-10'
-      : from === 'right'
-      ? 'translate-x-5 opacity-0 sm:translate-x-10'
-      : from === 'scale'
-      ? 'scale-90 opacity-0'
-      : 'translate-y-8 opacity-0 sm:translate-y-10';
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] motion-reduce:!transform-none motion-reduce:!opacity-100 ${
-        shown ? 'translate-x-0 translate-y-0 scale-100 opacity-100' : hidden
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
+  return { ref, inView };
 }
 
-function Arrow({ className = 'h-5 w-5' }: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-    >
-      <path
-        d="M5 12h14M13 6l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const clamp = (n: number, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 
-const s = {
+/* ------------------------------------------------------------------ */
+/* Small pieces                                                        */
+/* ------------------------------------------------------------------ */
+
+const ico = {
   stroke: 'currentColor',
   strokeWidth: 2,
   strokeLinecap: 'round',
   strokeLinejoin: 'round',
 } as const;
 
-const IconShare = () => (
-  <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-    <circle cx="18" cy="5" r="3" {...s} />
-    <circle cx="6" cy="12" r="3" {...s} />
-    <circle cx="18" cy="19" r="3" {...s} />
-    <path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4" {...s} />
-  </svg>
-);
+function Arrow({ className = 'h-5 w-5' }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
+      <path d="M5 12h14M13 6l6 6-6 6" {...ico} strokeWidth={2.4} />
+    </svg>
+  );
+}
 
-const IconCoin = () => (
-  <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" {...s} />
-    <path
-      d="M12 7v10M9.5 9.5c0-1 1-2 2.5-2s2.5 1 2.5 2-1 2-2.5 2-2.5 1-2.5 2 1 2 2.5 2 2.5-1 2.5-2"
-      {...s}
-    />
-  </svg>
-);
-
-const IconLink = () => (
-  <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6" aria-hidden="true">
+const IconLink = ({ className = 'h-4 w-4' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
     <path
       d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"
-      {...s}
+      {...ico}
     />
   </svg>
 );
 
-const IconCheck = () => (
-  <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-    <path d="m5 12.5 4.5 4.5L19 7.5" {...s} strokeWidth={2.6} />
+const IconCoin = ({ className = 'h-5 w-5' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <circle cx="12" cy="12" r="9" {...ico} />
+    <path
+      d="M12 7v10M9.5 9.5c0-1 1-2 2.5-2s2.5 1 2.5 2-1 2-2.5 2-2.5 1-2.5 2 1 2 2.5 2 2.5-1 2.5-2"
+      {...ico}
+    />
   </svg>
 );
 
-const POINTS = [
-  {
-    icon: <IconLink />,
-    title: 'Get your unique link',
-    body: 'Sign up in seconds and get a personalized link to start sharing.',
-  },
-  {
-    icon: <IconShare />,
-    title: 'Share with your people',
-    body: 'Post products you love on WhatsApp, Instagram, or anywhere your community hangs out.',
-  },
-  {
-    icon: <IconCoin />,
-    title: 'Get paid weekly',
-    body: 'Earn a commission on every successful sale. Money hits your account every week, no questions asked.',
-  },
+const IconCheck = ({ className = 'h-4 w-4' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path d="m5 12.5 4.5 4.5L19 7.5" {...ico} strokeWidth={2.8} />
+  </svg>
+);
+
+function CtaButton({
+  onClick,
+  tone = 'purple',
+  className = '',
+}: {
+  onClick: () => void;
+  tone?: 'purple' | 'white';
+  className?: string;
+}) {
+  const t =
+    tone === 'purple'
+      ? {
+          base: 'bg-[#5B21B6] text-white shadow-[0_18px_34px_-14px_rgba(91,33,182,0.7)]',
+          sweep: 'bg-[#35106F]',
+          bubble: 'bg-white text-[#5B21B6]',
+          label: '',
+        }
+      : {
+          base: 'bg-white text-[#18181B]',
+          sweep: 'bg-[#5B21B6]',
+          bubble: 'bg-[#5B21B6] text-white group-hover:bg-white group-hover:text-[#5B21B6]',
+          label: 'group-hover:text-white',
+        };
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group relative inline-flex h-14 w-full max-w-[340px] items-center justify-between gap-4 overflow-hidden rounded-full pl-7 pr-2 text-[1rem] font-semibold outline-none transition-transform duration-300 focus-visible:ring-4 focus-visible:ring-[#C4B5FD] active:scale-[.97] sm:w-auto sm:max-w-none sm:justify-center ${t.base} ${className}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute inset-0 origin-left scale-x-0 transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-x-100 ${t.sweep}`}
+      />
+      <span className={`relative z-10 transition-colors duration-300 ${t.label}`}>
+        Become a Connector
+      </span>
+      <span
+        className={`relative z-10 flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 group-hover:-rotate-45 ${t.bubble}`}
+      >
+        <Arrow className="h-4 w-4" />
+      </span>
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Live demo state (drives the phone + floating chips)                 */
+/* ------------------------------------------------------------------ */
+
+type Sale = { id: number; item: string; amount: number };
+
+const BASE_TOTAL = 245;
+
+const SEED: Sale[] = [
+  { id: -1, item: 'Shea body butter', amount: 18.5 },
+  { id: -2, item: 'Ankara tote bag', amount: 30 },
+  { id: -3, item: 'Air runner sneakers', amount: 45 },
 ];
 
+const NEXT_SALES = [
+  { item: 'Air runner sneakers', amount: 45 },
+  { item: 'Kente print shirt', amount: 35 },
+  { item: 'Wireless earbuds', amount: 60 },
+  { item: 'Ankara tote bag', amount: 30 },
+  { item: 'Shea body butter', amount: 18.5 },
+];
+
+function useDemo(run: boolean, reduce: boolean) {
+  const [copied, setCopied] = useState(false);
+  const [feed, setFeed] = useState<Sale[]>(SEED);
+  const [total, setTotal] = useState(BASE_TOTAL);
+  const [toast, setToast] = useState<Sale | null>(null);
+  const [ripple, setRipple] = useState(0);
+  const mem = useRef({ i: 0, id: 0, total: BASE_TOTAL });
+
+  useEffect(() => {
+    if (!run || reduce) return;
+
+    let alive = true;
+    const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+    (async () => {
+      await wait(1500);
+
+      while (alive) {
+        // 1. link gets copied and shared
+        setCopied(true);
+        setRipple((n) => n + 1);
+        await wait(1400);
+        if (!alive) break;
+        setCopied(false);
+        await wait(800);
+        if (!alive) break;
+
+        // 2. a sale comes in
+        const m = mem.current;
+        const base = NEXT_SALES[m.i % NEXT_SALES.length];
+        if (m.i % NEXT_SALES.length === 0) m.total = BASE_TOTAL;
+        m.i += 1;
+        m.id += 1;
+        m.total += base.amount;
+
+        const sale: Sale = { id: m.id, ...base };
+        setFeed((f) => [sale, ...f].slice(0, 3));
+        setTotal(m.total);
+        setToast(sale);
+
+        await wait(2800);
+        if (!alive) break;
+        setToast(null);
+        await wait(1500);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [run, reduce]);
+
+  return { copied, feed, total, toast, ripple };
+}
+
+function Money({ value, reduce }: { value: number; reduce: boolean }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+
+  useEffect(() => {
+    if (reduce) {
+      from.current = value;
+      setShown(value);
+      return;
+    }
+
+    const start = from.current;
+    const t0 = performance.now();
+    const dur = 900;
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      const v = start + (value - start) * e;
+      from.current = v;
+      setShown(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, reduce]);
+
+  return <>{shown.toFixed(2)}</>;
+}
+
 /* ------------------------------------------------------------------ */
-/* Phone mockup                                                        */
+/* Phone                                                               */
 /* ------------------------------------------------------------------ */
 
-const BARS = [38, 52, 44, 70, 58, 86, 100];
+const BARS = [34, 48, 40, 62, 52, 70];
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-const SALES = [
-  { item: 'Air runner sneakers', amount: '+ GH₵ 45.00' },
-  { item: 'Ankara tote bag', amount: '+ GH₵ 30.00' },
-  { item: 'Shea body butter', amount: '+ GH₵ 18.50' },
-];
+function PhoneBody({
+  demo,
+  reduce,
+}: {
+  demo: ReturnType<typeof useDemo>;
+  reduce: boolean;
+}) {
+  const { copied, feed, total, toast } = demo;
+  const gain = clamp((total - BASE_TOTAL) / 190);
+  const lastBar = 46 + gain * 54;
 
-function PhoneBody() {
   return (
     <div
       aria-hidden="true"
-      className="relative h-[560px] w-[286px] rounded-[44px] bg-[#18181B] p-[7px] shadow-[0_34px_50px_-20px_rgba(24,24,27,0.55),inset_0_0_0_1.5px_#3F3F46]"
+      className="relative h-[570px] w-[280px] rounded-[46px] bg-[#101014] p-[7px] shadow-[0_40px_60px_-24px_rgba(24,24,27,0.6),inset_0_0_0_1.5px_#3F3F46]"
     >
-      <span className="absolute -left-[3px] top-[104px] h-[30px] w-[3px] rounded-l bg-[#27272A]" />
-      <span className="absolute -left-[3px] top-[150px] h-[54px] w-[3px] rounded-l bg-[#27272A]" />
-      <span className="absolute -left-[3px] top-[214px] h-[54px] w-[3px] rounded-l bg-[#27272A]" />
-      <span className="absolute -right-[3px] top-[160px] h-[84px] w-[3px] rounded-r bg-[#27272A]" />
+      <span className="absolute -left-[3px] top-[110px] h-[28px] w-[3px] rounded-l bg-[#27272A]" />
+      <span className="absolute -left-[3px] top-[156px] h-[52px] w-[3px] rounded-l bg-[#27272A]" />
+      <span className="absolute -left-[3px] top-[218px] h-[52px] w-[3px] rounded-l bg-[#27272A]" />
+      <span className="absolute -right-[3px] top-[170px] h-[82px] w-[3px] rounded-r bg-[#27272A]" />
 
-      <div className="relative h-full w-full overflow-hidden rounded-[37px] bg-[#FAFAFA] px-4 pt-[12px] text-[#18181B]">
-        <span className="absolute left-1/2 top-[10px] z-10 h-[22px] w-[78px] -translate-x-1/2 rounded-full bg-[#18181B]" />
+      <div className="relative h-full w-full overflow-hidden rounded-[39px] bg-[#FAFAFA] px-4 pt-3 text-[#18181B]">
+        {/* island */}
+        <span className="absolute left-1/2 top-[10px] z-30 h-[22px] w-[80px] -translate-x-1/2 rounded-full bg-[#101014]" />
 
+        {/* status bar */}
         <div className="flex h-[22px] items-center justify-between px-2 text-[11px] font-semibold">
           <span>9:41</span>
-
           <span className="flex items-center gap-1">
             <svg width="16" height="10" viewBox="0 0 16 10" fill="currentColor">
               <rect x="0" y="6" width="3" height="4" rx="0.8" />
@@ -185,7 +301,6 @@ function PhoneBody() {
               <rect x="8.6" y="2" width="3" height="8" rx="0.8" />
               <rect x="12.9" y="0" width="3" height="10" rx="0.8" />
             </svg>
-
             <svg width="22" height="10" viewBox="0 0 22 10" fill="none">
               <rect x="0.5" y="0.5" width="18" height="9" rx="2.5" stroke="currentColor" opacity="0.5" />
               <rect x="2" y="2" width="13" height="6" rx="1.5" fill="currentColor" />
@@ -194,36 +309,33 @@ function PhoneBody() {
           </span>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
-          <span className="text-[18px] font-extrabold tracking-[-0.03em] text-[#5B21B6]">
-            koombo
-          </span>
-
+        {/* app bar */}
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-[18px] font-extrabold tracking-[-0.03em] text-[#5B21B6]">koombo</span>
           <span className="rounded-full bg-[#EDE9FE] px-2.5 py-1 text-[10px] font-bold text-[#5B21B6]">
             Connector
           </span>
         </div>
 
-        <div className="mt-4 rounded-[20px] bg-[#5B21B6] p-4 text-white">
-          <p className="text-[11px] font-semibold text-white/70">This week</p>
-
-          <p className="mt-1 text-[30px] font-extrabold leading-none tracking-[-0.03em]">
-            GH₵ 245.00
+        {/* earnings */}
+        <div className="mt-3 rounded-[20px] bg-[#5B21B6] p-4 text-white">
+          <p className="text-[11px] font-semibold text-white/70">Earned this week</p>
+          <p className="mt-1 text-[30px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+            GH₵ <Money value={total} reduce={reduce} />
           </p>
 
-          <div className="mt-4 flex h-[56px] items-end gap-1.5">
+          <div className="mt-4 flex h-[50px] items-end gap-1.5">
             {BARS.map((h, i) => (
               <span
                 key={i}
-                className={`kb-bar flex-1 rounded-[3px] ${
-                  i === BARS.length - 1 ? 'bg-white' : 'bg-white/35'
-                }`}
-                style={{
-                  height: `${h}%`,
-                  animationDelay: `${0.5 + i * 0.08}s`,
-                }}
+                className="kc-bar flex-1 rounded-[3px] bg-white/35"
+                style={{ height: `${h}%`, animationDelay: `${0.7 + i * 0.07}s` }}
               />
             ))}
+            <span
+              className="flex-1 rounded-[3px] bg-white transition-[height] duration-700 ease-[cubic-bezier(.16,1,.3,1)]"
+              style={{ height: `${lastBar}%` }}
+            />
           </div>
 
           <div className="mt-1.5 flex text-[9px] font-semibold text-white/60">
@@ -235,160 +347,276 @@ function PhoneBody() {
           </div>
         </div>
 
+        {/* link */}
         <div className="mt-3 rounded-2xl border border-[#E4E4E7] bg-white p-3">
-          <p className="text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#71717A]">
-            Your link
-          </p>
-
+          <p className="text-[10px] font-semibold text-[#71717A]">Your link</p>
           <div className="mt-1.5 flex items-center gap-2">
-            <svg viewBox="0 0 24 24" fill="none" className="h-[14px] w-[14px] shrink-0 text-[#5B21B6]">
-              <path
-                d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"
-                {...s}
-              />
-            </svg>
-
-            <span className="min-w-0 flex-1 truncate text-[12px] font-semibold">
-              koombo.app/c/your-name
-            </span>
-
-            <span className="shrink-0 rounded-full bg-[#5B21B6] px-3 py-1 text-[11px] font-bold text-white">
-              Copy
+            <IconLink className="h-[14px] w-[14px] shrink-0 text-[#5B21B6]" />
+            <span className="min-w-0 flex-1 truncate text-[12px] font-semibold">koombo.app/c/your-name</span>
+            <span
+              className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold text-white transition-colors duration-300 ${
+                copied ? 'bg-[#16A34A]' : 'bg-[#5B21B6]'
+              }`}
+            >
+              {copied ? (
+                <>
+                  <IconCheck className="h-3 w-3" /> Copied
+                </>
+              ) : (
+                'Copy'
+              )}
             </span>
           </div>
         </div>
 
-        <div className="mt-3 flex items-center gap-2">
-          <span className="mr-1 text-[11px] font-semibold text-[#52525B]">
-            Share to
-          </span>
-
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#25D366] text-[12px] font-bold text-white">W</span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#E1306C] text-[12px] font-bold text-white">I</span>
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#229ED9] text-[12px] font-bold text-white">T</span>
-        </div>
-
-        <p className="mt-5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-[#71717A]">
-          Recent sales
-        </p>
-
-        <ul className="mt-2 space-y-2">
-          {SALES.map((x) => (
-            <li
-              key={x.item}
-              className="flex items-center justify-between rounded-xl bg-white px-3 py-2.5 ring-1 ring-[#E4E4E7]"
-            >
-              <span className="truncate text-[12px] font-semibold">
-                {x.item}
-              </span>
-
-              <span className="shrink-0 pl-2 text-[12px] font-bold text-[#16A34A]">
-                {x.amount}
-              </span>
+        {/* sales */}
+        <p className="mt-4 text-[10px] font-semibold text-[#71717A]">Recent sales</p>
+        <ul className="mt-1.5">
+          {feed.map((x) => (
+            <li key={x.id} className={x.id > 0 ? 'kc-row overflow-hidden' : 'overflow-hidden'}>
+              <div className="mb-2 flex items-center justify-between rounded-xl bg-white px-3 py-2.5 ring-1 ring-[#E4E4E7]">
+                <span className="truncate text-[12px] font-semibold">{x.item}</span>
+                <span className="shrink-0 pl-2 text-[12px] font-bold tabular-nums text-[#16A34A]">
+                  + GH₵ {x.amount.toFixed(2)}
+                </span>
+              </div>
             </li>
           ))}
         </ul>
+
+        {/* toast */}
+        {toast && (
+          <div
+            key={toast.id}
+            className="kc-toast absolute inset-x-3 top-[40px] z-20 flex items-center gap-3 rounded-2xl bg-[#18181B] p-3 text-white shadow-[0_16px_30px_-12px_rgba(0,0,0,0.6)]"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#16A34A]">
+              <IconCoin className="h-4 w-4" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12px] font-bold leading-tight">New sale</p>
+              <p className="truncate text-[11px] text-white/60">{toast.item}</p>
+            </div>
+            <span className="shrink-0 text-[12px] font-bold tabular-nums text-[#4ADE80]">
+              + GH₵ {toast.amount.toFixed(2)}
+            </span>
+          </div>
+        )}
+
+        {/* home indicator */}
+        <span className="absolute bottom-[8px] left-1/2 h-[4px] w-[96px] -translate-x-1/2 rounded-full bg-[#18181B]/80" />
+      </div>
+
+      {/* glass glare */}
+      <span className="pointer-events-none absolute inset-0 rounded-[46px] bg-[linear-gradient(115deg,rgba(255,255,255,0.1)_0%,transparent_32%)]" />
+    </div>
+  );
+}
+
+function HeroStage({ reduce }: { reduce: boolean }) {
+  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.25, once: false });
+  const demo = useDemo(inView, reduce);
+  const tiltRef = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType !== 'mouse' || !tiltRef.current) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    tiltRef.current.style.transform = `perspective(1100px) rotateY(${x * 12}deg) rotateX(${-y * 8}deg)`;
+  };
+
+  const onLeave = () => {
+    if (tiltRef.current) tiltRef.current.style.transform = '';
+  };
+
+  const latest = demo.feed[0];
+
+  return (
+    <div
+      ref={ref}
+      role="img"
+      aria-label="The Koombo connector app showing a personal share link, weekly earnings and recent sales"
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="kc-rise relative mx-auto flex w-full max-w-[560px] items-center justify-center overflow-hidden rounded-[32px] border border-[#DDD6FE] bg-white py-8 sm:rounded-[40px] sm:py-12"
+      style={{ animationDelay: '.45s' }}
+    >
+      {/* spreading rings: every copied link sends a ripple outward */}
+      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2">
+        <span className="absolute inset-[18%] rounded-full border border-[#E9E1FB]" />
+        <span className="absolute inset-[3%] rounded-full border border-[#E9E1FB]" />
+        {demo.ripple > 0 &&
+          [0, 0.35, 0.7].map((d) => (
+            <span
+              key={`${demo.ripple}-${d}`}
+              className="kc-ring absolute inset-0 rounded-full border-2 border-[#7C3AED]"
+              style={{ animationDelay: `${d}s` }}
+            />
+          ))}
+      </div>
+
+      {/* chips */}
+      <div
+        aria-hidden="true"
+        className={`absolute left-[4%] top-[14%] z-10 hidden transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)] sm:block ${
+          demo.copied ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-2 scale-95 opacity-0'
+        }`}
+      >
+        <div className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-[0_16px_32px_-14px_rgba(24,24,27,0.35)] ring-1 ring-[#E4E4E7]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EDE9FE] text-[#5B21B6]">
+            <IconCheck className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[13px] font-semibold leading-tight text-[#18181B]">Link copied</p>
+            <p className="text-[12px] font-medium text-[#71717A]">Ready to share</p>
+          </div>
+        </div>
+      </div>
+
+      <div aria-hidden="true" className="absolute bottom-[14%] right-[4%] z-10 hidden sm:block">
+        <div
+          key={latest.id}
+          className={`${latest.id > 0 ? 'kc-pop' : ''} flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 shadow-[0_16px_32px_-14px_rgba(24,24,27,0.35)] ring-1 ring-[#E4E4E7]`}
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-green-600">
+            <IconCoin />
+          </span>
+          <div>
+            <p className="text-[13px] font-semibold leading-tight text-[#18181B]">Commission earned</p>
+            <p className="text-[12px] font-bold tabular-nums text-green-600">
+              + GH₵ {latest.amount.toFixed(2)}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* phone */}
+      <div className="kc-float relative z-20">
+        <div ref={tiltRef} className="transition-transform duration-300 ease-out will-change-transform">
+          <div className="kc-phone-wrap relative">
+            <div className="kc-phone absolute left-0 top-0">
+              <PhoneBody demo={demo} reduce={reduce} />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero visual                                                         */
+/* Step visuals                                                        */
 /* ------------------------------------------------------------------ */
 
-function HeroVisual({
-  phoneRef,
-}: {
-  phoneRef: React.RefObject<HTMLDivElement>;
-}) {
+const LINK_TEXT = 'koombo.app/c/your-name';
+
+function StepLinkVisual({ reduce }: { reduce: boolean }) {
+  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.6 });
+  const [n, setN] = useState(0);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      setN(LINK_TEXT.length);
+      return;
+    }
+    let i = 0;
+    const id = setInterval(() => {
+      i += 1;
+      setN(i);
+      if (i >= LINK_TEXT.length) clearInterval(id);
+    }, 55);
+    return () => clearInterval(id);
+  }, [inView, reduce]);
+
   return (
-    <div
-      role="img"
-      aria-label="The Koombo connector app showing a personal share link, weekly earnings and recent sales"
-      className="relative mx-auto h-[340px] w-full max-w-[440px] rounded-[28px] border border-[#DDD6FE] bg-[#EDE9FE] sm:h-[420px] sm:max-w-[640px] sm:overflow-hidden sm:rounded-[36px] md:h-[470px] md:max-w-[860px]"
-    >
-      <div
-        className="absolute left-[7%] top-[26%] hidden max-w-[210px] text-left md:block"
-        aria-hidden="true"
+    <div ref={ref} className="flex items-center gap-2 rounded-2xl border border-[#E4E4E7] bg-white p-2 pl-4">
+      <IconLink className="h-4 w-4 shrink-0 text-[#5B21B6]" />
+      <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-[#18181B]">
+        {LINK_TEXT.slice(0, n)}
+        {n < LINK_TEXT.length && <span className="ml-[1px] inline-block h-4 w-[2px] translate-y-[3px] animate-pulse bg-[#5B21B6]" />}
+      </span>
+      <span
+        className={`shrink-0 rounded-xl px-3.5 py-2 text-[13px] font-bold text-white transition-colors duration-300 ${
+          n >= LINK_TEXT.length ? 'bg-[#5B21B6]' : 'bg-[#A78BFA]'
+        }`}
       >
-        <p className="text-[58px] font-extrabold leading-none tracking-[-0.04em] text-[#18181B]">
-          Share
-        </p>
+        Copy
+      </span>
+    </div>
+  );
+}
 
-        <p className="mt-3 text-[15px] leading-6 text-[#52525B]">
-          Send your link to friends and followers.
-        </p>
+function StepShareVisual() {
+  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.5 });
+  const apps = [
+    { l: 'W', c: '#25D366' },
+    { l: 'I', c: '#E1306C' },
+    { l: 'T', c: '#229ED9' },
+  ];
+
+  return (
+    <div ref={ref} className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
+      <div className="flex items-center gap-2">
+        {apps.map((a, i) => (
+          <span
+            key={a.l}
+            style={{ backgroundColor: a.c, transitionDelay: `${i * 110}ms` }}
+            className={`flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold text-white transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+              inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+            }`}
+          >
+            {a.l}
+          </span>
+        ))}
+        <span className="ml-1 text-[12px] font-semibold text-[#71717A]">Pick where to post</span>
       </div>
 
       <div
-        className="absolute right-[7%] top-[26%] hidden max-w-[210px] text-right md:block"
-        aria-hidden="true"
+        style={{ transitionDelay: '600ms' }}
+        className={`ml-auto mt-3 w-fit max-w-[86%] origin-bottom-right rounded-2xl rounded-tr-md bg-[#DCF8C6] px-3.5 py-2.5 text-[13px] leading-5 text-[#18181B] transition-all duration-500 ease-[cubic-bezier(.16,1,.3,1)] ${
+          inView ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-3 scale-90 opacity-0'
+        }`}
       >
-        <p className="text-[58px] font-extrabold leading-none tracking-[-0.04em] text-[#5B21B6]">
-          Earn
-        </p>
+        Found these on Koombo, take a look: <span className="font-semibold text-[#5B21B6]">{LINK_TEXT}</span>
+      </div>
+    </div>
+  );
+}
 
-        <p className="mt-3 text-[15px] leading-6 text-[#52525B]">
-          Get commission on every sale.
-        </p>
+function StepPaidVisual() {
+  const { ref, inView } = useInView<HTMLDivElement>({ threshold: 0.5 });
+
+  return (
+    <div ref={ref} className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
+      <div className="flex items-center justify-between">
+        {DAYS.map((d, i) => (
+          <span
+            key={i}
+            style={{ transitionDelay: `${i * 110}ms` }}
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold transition-all duration-500 ${
+              inView ? 'bg-[#5B21B6] text-white' : 'bg-[#F4F4F5] text-[#A1A1AA]'
+            }`}
+          >
+            {d}
+          </span>
+        ))}
       </div>
 
-      <div className="kb-bob absolute inset-x-0 top-[-80px] z-20 mx-auto w-fit sm:top-[40px] md:top-[44px]">
-        <div
-          ref={phoneRef}
-          className="kb-tilt relative h-[403px] w-[206px] drop-shadow-[0_18px_24px_rgba(24,24,27,0.3)] sm:h-[560px] sm:w-[286px] sm:drop-shadow-none"
-          style={{
-            ['--t' as string]: 0,
-            transformOrigin: '50% 100%',
-          }}
+      <div className="mt-4 flex items-center justify-between border-t border-[#F1F1F3] pt-3">
+        <div>
+          <p className="text-[12px] font-semibold text-[#71717A]">Weekly payout</p>
+          <p className="text-[20px] font-extrabold tracking-[-0.02em] text-[#18181B] tabular-nums">GH₵ 245.00</p>
+        </div>
+        <span
+          style={{ transitionDelay: '950ms' }}
+          className={`flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1.5 text-[12px] font-bold text-[#15803D] transition-all duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] ${
+            inView ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+          }`}
         >
-          <div className="absolute left-0 top-0 origin-top-left scale-[0.72] sm:scale-100">
-            <PhoneBody />
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="kb-chip absolute left-[4%] top-[14%] z-10 hidden sm:block md:bottom-[15%] md:top-auto"
-        aria-hidden="true"
-      >
-        <div className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 text-left shadow-[0_14px_30px_-12px_rgba(24,24,27,0.3)] ring-1 ring-[#E4E4E7]">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EDE9FE] text-[#5B21B6]">
-            <IconCheck />
-          </span>
-
-          <div>
-            <p className="text-[13px] font-semibold leading-tight text-[#18181B]">
-              Link copied
-            </p>
-
-            <p className="text-[12px] font-medium text-[#71717A]">
-              Ready to share
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div
-        className="kb-chip-2 absolute right-[4%] top-[40%] z-10 hidden sm:block md:bottom-[15%] md:top-auto"
-        aria-hidden="true"
-      >
-        <div className="flex items-center gap-3 rounded-2xl bg-white px-3.5 py-3 text-left shadow-[0_14px_30px_-12px_rgba(24,24,27,0.3)] ring-1 ring-[#E4E4E7]">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
-            <IconCoin />
-          </span>
-
-          <div>
-            <p className="text-[13px] font-semibold leading-tight text-[#18181B]">
-              Commission earned
-            </p>
-
-            <p className="text-[12px] font-bold text-green-600">
-              + GH₵ 45.00
-            </p>
-          </div>
-        </div>
+          <IconCheck className="h-3.5 w-3.5" /> Paid
+        </span>
       </div>
     </div>
   );
@@ -398,8 +626,22 @@ function HeroVisual({
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-const clamp = (n: number, a = 0, b = 1) =>
-  Math.min(b, Math.max(a, n));
+const TRUST = ['No inventory', 'No upfront costs', 'Paid every week'];
+
+const STEPS = [
+  {
+    title: 'Get your unique link',
+    body: 'Sign up in seconds and get a personalised link to start sharing.',
+  },
+  {
+    title: 'Share with your people',
+    body: 'Post products you love on WhatsApp, Instagram, or anywhere your community hangs out.',
+  },
+  {
+    title: 'Get paid weekly',
+    body: 'Earn a commission on every successful sale. Money hits your account every week, no questions asked.',
+  },
+];
 
 export default function KoomboConnector({
   onBack,
@@ -409,18 +651,14 @@ export default function KoomboConnector({
   onRegisterClick?: () => void;
 }) {
   const rootRef = useRef<HTMLElement>(null);
-  const phoneRef = useRef<HTMLDivElement>(null);
   const stepsRef = useRef<HTMLDivElement>(null);
+  const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
     const root = rootRef.current;
-
     if (!root) return;
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      stepsRef.current?.style.setProperty('--line', '1');
-      return;
-    }
 
     let raf = 0;
 
@@ -428,31 +666,27 @@ export default function KoomboConnector({
       raf = 0;
 
       const vh = window.innerHeight;
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - vh);
-
+      const max = Math.max(1, document.documentElement.scrollHeight - vh);
       root.style.setProperty('--pg', String(clamp(window.scrollY / max)));
-      root.style.setProperty('--py', String(window.scrollY));
 
-      if (phoneRef.current) {
-        const r = phoneRef.current.getBoundingClientRect();
+      const steps = stepsRef.current;
+      const first = dotRefs.current[0];
+      const last = dotRefs.current[STEPS.length - 1];
 
-        const d =
-          Math.abs(r.top + r.height / 2 - vh * 0.6) / (vh * 0.9);
+      if (steps && first && last) {
+        const anchor = vh * 0.62;
+        const top0 = first.getBoundingClientRect().top;
+        const topN = last.getBoundingClientRect().top;
+        const h = Math.max(1, topN - top0);
 
-        const t = 1 - clamp((d - 0.1) / 0.6);
-        const smooth = t * t * (3 - 2 * t);
+        steps.style.setProperty('--track-h', `${h}px`);
+        steps.style.setProperty('--line', String(reduce ? 1 : clamp((anchor - top0) / h)));
 
-        phoneRef.current.style.setProperty('--t', String(smooth));
-      }
-
-      if (stepsRef.current) {
-        const r = stepsRef.current.getBoundingClientRect();
-
-        stepsRef.current.style.setProperty(
-          '--line',
-          String(clamp((vh * 0.85 - r.top) / (vh * 0.45)))
-        );
+        let n = 0;
+        dotRefs.current.forEach((d) => {
+          if (d && d.getBoundingClientRect().top < anchor + 40) n += 1;
+        });
+        setActive((p) => (p === n ? p : n));
       }
     };
 
@@ -461,201 +695,77 @@ export default function KoomboConnector({
     };
 
     update();
-
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
-
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [reduce]);
 
   const handleRegister = () => {
     if (onRegisterClick) {
       onRegisterClick();
       return;
     }
-
-    window.location.href = '/connector';
+    window.location.assign('/lister/connectors/signup');
   };
+
+  const cta = useInView<HTMLDivElement>({ threshold: 0.2 });
 
   return (
     <section
       ref={rootRef}
       id="connector"
-      className="relative w-full overflow-x-hidden bg-white text-[#27272A] antialiased md:min-h-screen"
+      className="relative w-full overflow-x-hidden bg-[#F3EDFC] text-[#27272A] antialiased md:min-h-screen"
       style={
         {
-          fontFamily:
-            '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+          fontFamily: "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
           textRendering: 'optimizeLegibility',
           WebkitFontSmoothing: 'antialiased',
           WebkitTapHighlightColor: 'transparent',
           '--pg': 0,
-          '--py': 0,
         } as React.CSSProperties
       }
     >
       <style>{`
-        @keyframes kb-up {
-          from { opacity: 0; transform: translateY(24px); }
-          to { opacity: 1; transform: none; }
+        @keyframes kc-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+        @keyframes kc-line { from { transform: translateY(110%); } to { transform: none; } }
+        @keyframes kc-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+        @keyframes kc-bar { from { transform: scaleY(.08); } to { transform: scaleY(1); } }
+        @keyframes kc-ring { from { transform: scale(.35); opacity: .6; } to { transform: scale(1.25); opacity: 0; } }
+        @keyframes kc-pop { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.05); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes kc-row { from { opacity: 0; max-height: 0; transform: scale(.96); } to { opacity: 1; max-height: 64px; transform: none; } }
+        @keyframes kc-toast {
+          0% { transform: translateY(-140%); opacity: 0; }
+          10% { transform: translateY(0); opacity: 1; }
+          86% { transform: translateY(0); opacity: 1; }
+          100% { transform: translateY(-140%); opacity: 0; }
         }
+        @keyframes kc-spread { from { transform: scale(.3); opacity: .5; } to { transform: scale(1); opacity: 0; } }
 
-        @keyframes kb-bob {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-6px); }
-        }
+        .kc-rise { animation: kc-rise .9s cubic-bezier(.16,1,.3,1) both; }
+        .kc-line { animation: kc-line 1s cubic-bezier(.16,1,.3,1) both; }
+        .kc-float { animation: kc-float 6s ease-in-out infinite; }
+        .kc-bar { transform-origin: bottom; animation: kc-bar .9s cubic-bezier(.16,1,.3,1) both; }
+        .kc-ring { animation: kc-ring 2.2s cubic-bezier(.16,1,.3,1) both; }
+        .kc-pop { animation: kc-pop .55s cubic-bezier(.34,1.56,.64,1) both; }
+        .kc-row { animation: kc-row .6s cubic-bezier(.16,1,.3,1) both; }
+        .kc-toast { animation: kc-toast 2.8s cubic-bezier(.16,1,.3,1) both; }
+        .kc-spread { opacity: .12; animation: kc-spread 4.2s cubic-bezier(.2,.6,.3,1) infinite; }
 
-        @keyframes kb-chip {
-          0%, 100% { translate: 0 0; }
-          50% { translate: 0 -6px; }
-        }
+        .kc-phone-wrap { --s: .84; width: calc(280px * var(--s)); height: calc(570px * var(--s)); }
+        .kc-phone { width: 280px; height: 570px; transform: scale(var(--s)); transform-origin: 0 0; }
+        @media (min-width: 400px) { .kc-phone-wrap { --s: .92; } }
+        @media (min-width: 640px) { .kc-phone-wrap { --s: 1; } }
 
-        @keyframes kb-bar {
-          from { transform: scaleY(.08); }
-          to { transform: scaleY(1); }
-        }
-
-        @keyframes kb-tag {
-          from { opacity: 0; transform: translateY(-6px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        .kb-a {
-          animation: kb-up .8s cubic-bezier(.16,1,.3,1) both;
-        }
-
-        .kb-bob {
-          animation: kb-bob 6s ease-in-out infinite;
-        }
-
-        .kb-chip {
-          animation: kb-chip 4.5s ease-in-out infinite;
-        }
-
-        .kb-chip-2 {
-          animation: kb-chip 5.5s ease-in-out .8s infinite;
-        }
-
-        .kb-bar {
-          transform-origin: bottom;
-          animation: kb-bar .9s cubic-bezier(.16,1,.3,1) both;
-        }
-
-        @media(min-width:640px) {
-          .kb-tilt {
-            transform: rotate(calc(-5deg + var(--t, 0) * 5deg));
-          }
-        }
-
-        /* -------------------------------------------------
-           HERO HEADING - FORCE RESPONSIVE FONT SIZES
-        ------------------------------------------------- */
-
-        #koombo-connector-heading {
-          display: block !important;
-          width: 100% !important;
-          max-width: 1000px !important;
-          margin-left: auto !important;
-          margin-right: auto !important;
-
-          font-family: 'DM Sans', 'Inter', sans-serif !important;
-          font-size: 76px !important;
-          font-weight: 800 !important;
-          line-height: 1.04 !important;
-          letter-spacing: -0.055em !important;
-
-          text-align: center !important;
-          text-wrap: balance !important;
-          color: #18181B !important;
-        }
-
-        #koombo-connector-heading span {
-          display: block !important;
-          font-size: inherit !important;
-          font-weight: 800 !important;
-          line-height: inherit !important;
-        }
-
-        /* Mobile */
-        @media (max-width: 639px) {
-          #koombo-connector-heading {
-            font-size: 38px !important;
-            line-height: 1.12 !important;
-            letter-spacing: -0.045em !important;
-            max-width: 100% !important;
-          }
-        }
-
-        /* Tablet */
-        @media (min-width: 640px) and (max-width: 1023px) {
-          #koombo-connector-heading {
-            font-size: 58px !important;
-            line-height: 1.08 !important;
-            letter-spacing: -0.05em !important;
-          }
-        }
-
-        /* Desktop */
-        @media (min-width: 1024px) {
-          #koombo-connector-heading {
-            font-size: 76px !important;
-            line-height: 1.04 !important;
-            letter-spacing: -0.055em !important;
-          }
-        }
-
-        .t-eyebrow {
-          font-size: 14px;
-          font-weight: 600;
-          letter-spacing: .08em;
-          text-transform: uppercase;
-        }
-
-        .t-title {
-          font-size: 1.0625rem;
-          font-weight: 600;
-          line-height: 1.3;
-          letter-spacing: -0.01em;
-        }
-
-        .t-body {
-          font-size: 0.92rem;
-          font-weight: 400;
-          line-height: 1.6;
-        }
-
-        .t-btn {
-          font-size: 1rem;
-          font-weight: 600;
-        }
-
-        .t-balance {
-          text-wrap: balance;
-        }
-
-        @media(min-width:640px) {
-          .t-title {
-            font-size: 1.125rem;
-          }
-
-          .t-body {
-            font-size: 0.95rem;
-          }
-        }
-
-        .kb-word-tag {
-          animation: kb-tag .4s ease-out 1.9s both;
-        }
-
-        @media(prefers-reduced-motion:reduce) {
+        @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after {
             animation: none !important;
             transition-duration: .01ms !important;
+            transition-delay: 0ms !important;
           }
         }
       `}</style>
@@ -667,285 +777,168 @@ export default function KoomboConnector({
           aria-label="Go back"
           className="absolute left-3 top-[max(0.75rem,env(safe-area-inset-top))] z-50 flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md transition active:scale-90 sm:left-8 sm:top-6"
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </button>
       )}
 
-      <div
-        className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-1 md:block"
-        aria-hidden="true"
-      >
-        <div
-          className="h-full origin-left bg-[#6D28D9]"
-          style={{ transform: 'scaleX(var(--pg, 0))' }}
-        />
+      {/* scroll progress */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-50 hidden h-1 md:block" aria-hidden="true">
+        <div className="h-full origin-left bg-[#6D28D9]" style={{ transform: 'scaleX(var(--pg, 0))' }} />
       </div>
 
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 hidden h-[1400px] md:block"
-        style={{
-          backgroundImage:
-            'radial-gradient(rgba(91,33,182,.12) 1.2px, transparent 1.2px)',
-          backgroundSize: '28px 28px',
-          transform: 'translateY(calc(var(--py, 0) * 0.12px))',
-          maskImage:
-            'radial-gradient(ellipse 70% 60% at 50% 35%, #000 25%, transparent 80%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 70% 60% at 50% 35%, #000 25%, transparent 80%)',
-        }}
-      />
-
-      <div
-        className={`relative mx-auto flex w-full max-w-[1280px] flex-col items-center px-4 pb-14 text-center sm:px-6 sm:pb-20 sm:pt-16 md:pb-24 md:pt-16 lg:px-8 ${
+        className={`relative mx-auto flex w-full max-w-[1280px] flex-col px-4 pb-14 sm:px-6 sm:pb-20 sm:pt-16 md:pb-24 lg:px-8 lg:pt-20 ${
           onBack ? 'pt-[4.75rem]' : 'pt-10'
         }`}
       >
-        {/* HERO */}
-
-        <div className="relative flex w-full min-w-0 flex-col items-center">
-          <p
-            className="kb-a t-eyebrow mt-1 inline-flex max-w-full items-center justify-center rounded-full px-3 py-1.5 text-[10px] tracking-[0.06em] min-[380px]:px-4 min-[380px]:text-[11px] sm:mt-2 sm:px-5 sm:py-2 sm:text-[14px] sm:tracking-[0.08em]"
-            style={{
-              backgroundColor: PILL,
-              color: ACCENT,
-              animationDelay: '.1s',
-            }}
-          >
-            Introducing Koombo Connectors
-          </p>
-
-          {/* HERO HEADING */}
-
-          <h1
-            id="koombo-connector-heading"
-            className="kb-a mt-5 w-full max-w-[1000px] px-1 text-center text-[#18181B] sm:mt-6 sm:px-0"
-            style={{ animationDelay: '.15s' }}
-          >
-            <span className="block">Share your link.</span>
-
-            <span className="block text-[#5B21B6]">
-              Earn on every sale.
-            </span>
-          </h1>
-
-          <span
-            aria-hidden="true"
-            className="kb-word-tag relative mt-3 inline-flex whitespace-nowrap rounded-md bg-[#7C3AED] px-2.5 py-1 text-[14px] font-semibold normal-case tracking-normal text-white shadow-sm sm:mt-4 sm:text-[20px]"
-          >
-            Every single sale
-          </span>
-
-          <p
-            className="kb-a mt-5 max-w-[600px] px-1 text-[0.92rem] leading-[1.65] text-[#52525B] sm:mt-8 sm:px-0 sm:text-[1.0625rem] sm:leading-8"
-            style={{ animationDelay: '.25s' }}
-          >
-            Turn your network into income. Get your unique link, share products
-            with friends and followers, and earn a commission on every purchase.
-            No inventory, no upfront costs.
-          </p>
-
-          <div
-            className="kb-a mt-6 w-full sm:mt-8 sm:w-auto"
-            style={{ animationDelay: '.32s' }}
-          >
-            <button
-              type="button"
-              onClick={handleRegister}
-              className="t-btn group inline-flex h-12 w-full max-w-[320px] items-center justify-center gap-2 rounded-full bg-[#5B21B6] px-6 text-white shadow-[0_14px_30px_-10px_rgba(91,33,182,0.5)] transition hover:-translate-y-0.5 hover:bg-[#4C1D95] active:scale-[.97] sm:h-14 sm:w-auto sm:max-w-none sm:px-8"
-            >
-              Become a Connector
-
-              <Arrow className="h-4 w-4 transition-transform group-hover:translate-x-1 sm:h-5 sm:w-5" />
-            </button>
-          </div>
-
-          {/* PHONE MOCKUP */}
-
-          <div
-            className="kb-a relative mt-24 w-full sm:mt-12 md:mt-16"
-            style={{ animationDelay: '.4s' }}
-          >
-            <HeroVisual phoneRef={phoneRef} />
-          </div>
-        </div>
-
-        {/* HOW IT WORKS */}
-
-        <div className="mt-12 w-full min-w-0 sm:mt-24 md:mt-32">
-          <Reveal>
+        {/* ------------------------------ HERO ------------------------------ */}
+        <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
+          <div className="min-w-0 text-left">
             <p
-              className="t-eyebrow text-[12px] sm:text-[14px]"
-              style={{ color: ACCENT }}
+              className="kc-rise inline-flex min-h-[5rem] max-w-full items-center gap-3 text-balance rounded-full border-2 border-[#C4B5FD] bg-white py-4 pl-4 pr-7 text-[1.55rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-[#5B21B6] shadow-[0_16px_34px_-16px_rgba(91,33,182,0.55)] min-[400px]:text-[1.7rem] sm:min-h-[7rem] sm:gap-5 sm:py-6 sm:pl-6 sm:pr-12 sm:text-[2.5rem]"
+              style={{ animationDelay: '.05s' }}
             >
-              How it actually works
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#5B21B6] text-white sm:h-16 sm:w-16">
+                <IconCoin className="h-7 w-7 sm:h-9 sm:w-9" />
+              </span>
+              Introducing Koombo Connectors
             </p>
 
-            <h2 className="t-balance mt-2 text-[1.65rem] font-bold leading-tight tracking-[-0.03em] text-[#18181B] sm:mt-3 sm:text-[clamp(1.75rem,3vw,2.5rem)]">
-              Get started in minutes
-            </h2>
-          </Reveal>
+            <h1 className="mt-6 text-[clamp(1.85rem,8.4vw,2.6rem)] font-extrabold leading-[1.06] tracking-[-0.045em] text-[#18181B] sm:mt-6 sm:text-[clamp(2.6rem,4.6vw,4rem)]">
+              <span className="block overflow-hidden pb-[0.1em]">
+                <span className="kc-line block" style={{ animationDelay: '.15s' }}>
+                  Share your link.
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-[0.1em]">
+                <span className="kc-line block text-[#5B21B6]" style={{ animationDelay: '.27s' }}>
+                  Earn on every sale.
+                </span>
+              </span>
+            </h1>
 
-          <div
-            ref={stepsRef}
-            className="relative mt-7 sm:mt-16"
-            style={{ '--line': 0 } as React.CSSProperties}
-          >
-            <div
-              aria-hidden="true"
-              className="absolute left-[16.6%] right-[16.6%] top-7 hidden h-0 border-t-2 border-dashed border-[#E5E7EB] sm:block"
-            />
+            <p
+              className="kc-rise mt-5 max-w-[32rem] text-[0.98rem] leading-[1.7] text-[#52525B] sm:mt-6 sm:text-[1.0625rem]"
+              style={{ animationDelay: '.4s' }}
+            >
+              Turn your network into income. Get your unique link, share products with friends and
+              followers, and earn a commission on every purchase.
+            </p>
 
-            <div
-              aria-hidden="true"
-              className="absolute left-[16.6%] right-[16.6%] top-7 hidden h-[3px] origin-left rounded-full bg-[#6D28D9] sm:block"
-              style={{ transform: 'scaleX(var(--line, 0))' }}
-            />
-
-            <div
-              aria-hidden="true"
-              className="absolute bottom-6 left-[19px] top-6 w-[2px] rounded-full bg-[#E5E7EB] sm:hidden"
-            />
-
-            <div
-              aria-hidden="true"
-              className="absolute bottom-6 left-[19px] top-6 w-[2px] origin-top rounded-full bg-[#6D28D9] sm:hidden"
-              style={{ transform: 'scaleY(var(--line, 0))' }}
-            />
-
-            <ul className="relative grid gap-4 sm:grid-cols-3 sm:gap-8">
-              {POINTS.map((p, i) => (
-                <li
-                  key={p.title}
-                  className="flex items-start gap-3 sm:flex-col sm:items-center sm:gap-0"
-                >
-                  <Reveal from="scale" delay={i * 120} className="shrink-0">
-                    <span className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#6D28D9] text-[15px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(91,33,182,0.6)] ring-4 ring-white sm:h-14 sm:w-14 sm:text-[18px] sm:ring-8">
-                      {i + 1}
-                    </span>
-                  </Reveal>
-
-                  <Reveal
-                    from={i === 0 ? 'left' : i === 2 ? 'right' : 'up'}
-                    delay={i * 120 + 100}
-                    className="min-w-0 flex-1 sm:mt-8 sm:w-full sm:flex-none"
-                  >
-                    <div
-                      tabIndex={0}
-                      className="group relative h-full cursor-pointer overflow-hidden rounded-2xl border border-[#F3F4F6] bg-white p-4 text-left outline-none transition-all duration-300 hover:-translate-y-1 hover:border-[#DDD6FE] hover:shadow-[0_20px_40px_-16px_rgba(91,33,182,0.15)] focus-visible:-translate-y-1 focus-visible:border-[#DDD6FE] focus-visible:shadow-[0_20px_40px_-16px_rgba(91,33,182,0.15)] sm:p-6"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-[#6D28D9] transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100"
-                      />
-
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F5F3FF] text-[#5B21B6] transition-all duration-300 group-hover:rotate-3 group-hover:scale-105 group-hover:bg-[#6D28D9] group-hover:text-white group-focus-visible:bg-[#6D28D9] group-focus-visible:text-white sm:h-12 sm:w-12">
-                        {p.icon}
-                      </span>
-
-                      <h3 className="t-title mt-3 transition-colors duration-300 group-hover:text-[#5B21B6] sm:mt-5">
-                        {p.title}
-                      </h3>
-
-                      <p className="t-body mt-1.5 break-words text-[#6B7280] transition-colors duration-300 group-hover:text-[#374151] sm:mt-2">
-                        {p.body}
-                      </p>
-                    </div>
-                  </Reveal>
+            <ul
+              className="kc-rise mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-semibold text-[#52525B] sm:text-[14px]"
+              style={{ animationDelay: '.5s' }}
+            >
+              {TRUST.map((t) => (
+                <li key={t} className="flex items-center gap-1.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#5B21B6] ring-1 ring-[#DDD6FE]">
+                    <IconCheck className="h-3 w-3" />
+                  </span>
+                  {t}
                 </li>
               ))}
             </ul>
           </div>
+
+          <HeroStage reduce={reduce} />
         </div>
 
-        {/* CLOSING CTA */}
+        {/* ------------------------- HOW IT WORKS --------------------------- */}
+        <div className="mt-16 grid items-start gap-10 sm:mt-24 lg:mt-32 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <div className="lg:sticky lg:top-28">
+            <p className="text-[13px] font-semibold text-[#5B21B6] sm:text-[14px]">How it actually works</p>
+            <h2 className="mt-2 text-[1.75rem] font-extrabold leading-[1.1] tracking-[-0.035em] text-[#18181B] sm:text-[clamp(2rem,3.4vw,2.9rem)]">
+              Get started in minutes
+            </h2>
+            <p className="mt-3 max-w-[26rem] text-[0.98rem] leading-[1.7] text-[#52525B]">
+              Three steps from sign-up to your first payout. Scroll through to see what it looks like.
+            </p>
+          </div>
 
-        <Reveal
-          from="scale"
-          className="mt-12 w-full min-w-0 sm:mt-24 md:mt-32"
+          <div ref={stepsRef} className="relative" style={{ '--line': 0, '--track-h': '0px' } as React.CSSProperties}>
+            <div aria-hidden="true" className="absolute left-[19px] top-5 w-[2px] rounded-full bg-[#E4E4E7]" style={{ height: 'var(--track-h)' }} />
+            <div
+              aria-hidden="true"
+              className="absolute left-[19px] top-5 w-[2px] origin-top rounded-full bg-[#6D28D9]"
+              style={{ height: 'var(--track-h)', transform: 'scaleY(var(--line, 0))' }}
+            />
+
+            <ol className="relative">
+              {STEPS.map((s, i) => {
+                const on = active > i;
+                return (
+                  <li key={s.title} className="relative pb-12 pl-14 last:pb-0 sm:pl-16">
+                    <span
+                      ref={(el) => {
+                        dotRefs.current[i] = el;
+                      }}
+                      className={`absolute left-0 top-0 z-10 flex h-10 w-10 items-center justify-center rounded-full text-[15px] font-bold ring-4 ring-[#F3EDFC] transition-all duration-500 ${
+                        on
+                          ? 'scale-100 bg-[#6D28D9] text-white shadow-[0_10px_24px_-8px_rgba(91,33,182,0.6)]'
+                          : 'scale-90 border-2 border-[#DDD6FE] bg-white text-[#A1A1AA]'
+                      }`}
+                    >
+                      {i + 1}
+                    </span>
+
+                    <div
+                      className={`transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] ${
+                        on ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-40'
+                      }`}
+                    >
+                      <h3 className="pt-1.5 text-[1.2rem] font-bold leading-tight tracking-[-0.02em] text-[#18181B] sm:text-[1.35rem]">
+                        {s.title}
+                      </h3>
+                      <p className="mt-1.5 max-w-[32rem] text-[0.95rem] leading-[1.65] text-[#52525B]">{s.body}</p>
+
+                      <div className="mt-5 max-w-[26rem]">
+                        {i === 0 && <StepLinkVisual reduce={reduce} />}
+                        {i === 1 && <StepShareVisual />}
+                        {i === 2 && <StepPaidVisual />}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+
+        {/* --------------------------- CLOSING CTA -------------------------- */}
+        <div
+          ref={cta.ref}
+          className={`relative mt-16 overflow-hidden rounded-[28px] bg-[#18181B] px-5 py-12 text-center text-white transition-all duration-1000 ease-[cubic-bezier(.16,1,.3,1)] sm:mt-24 sm:rounded-[36px] sm:px-10 sm:py-20 lg:mt-32 lg:py-24 ${
+            cta.inView ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-8 scale-[.97] opacity-0'
+          }`}
         >
-          <div className="relative overflow-hidden rounded-[24px] bg-[#18181B] px-5 py-10 text-center text-white sm:rounded-[32px] sm:px-10 sm:py-16 lg:px-16 lg:py-20">
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 400 400"
-              className="pointer-events-none absolute -right-24 -top-28 h-[300px] w-[300px] sm:-right-20 sm:-top-24 sm:h-[420px] sm:w-[420px]"
-              style={{
-                transform: 'translateY(calc(var(--py, 0) * -0.05px))',
-              }}
-            >
-              {[190, 140, 90, 40].map((r) => (
-                <circle
-                  key={r}
-                  cx="200"
-                  cy="200"
-                  r={r}
-                  fill="none"
-                  stroke="#8B5CF6"
-                  strokeOpacity="0.2"
-                  strokeWidth="2"
-                />
-              ))}
-            </svg>
+          <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-[560px] w-[560px] -translate-x-1/2 -translate-y-1/2 sm:h-[760px] sm:w-[760px]">
+            {[0, 1.4, 2.8].map((d) => (
+              <span
+                key={d}
+                className="kc-spread absolute inset-0 rounded-full border-2 border-[#8B5CF6]"
+                style={{ animationDelay: `${d}s` }}
+              />
+            ))}
+          </div>
 
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 400 400"
-              className="pointer-events-none absolute -bottom-24 -left-24 h-[260px] w-[260px] sm:-bottom-32 sm:h-[360px] sm:w-[360px]"
-              style={{
-                transform: 'translateY(calc(var(--py, 0) * 0.04px))',
-              }}
-            >
-              {[190, 140, 90, 40].map((r) => (
-                <circle
-                  key={r}
-                  cx="200"
-                  cy="200"
-                  r={r}
-                  fill="none"
-                  stroke="#8B5CF6"
-                  strokeOpacity="0.15"
-                  strokeWidth="2"
-                />
-              ))}
-            </svg>
+          <div className="relative z-10 mx-auto flex w-full max-w-[720px] flex-col items-center">
+            <p className="text-[13px] font-semibold text-[#C4B5FD] sm:text-[14px]">Ready when you are</p>
 
-            {/* Content: one centred column, sits above the decorative rings */}
-            <div className="relative z-10 mx-auto flex w-full max-w-[720px] flex-col items-center text-center">
-              <p className="t-eyebrow text-[12px] text-[#C4B5FD] sm:text-[14px]">
-                Ready when you are
-              </p>
+            <h2 className="mt-3 w-full text-balance text-[1.85rem] font-extrabold leading-[1.1] tracking-[-0.035em] min-[400px]:text-[2.1rem] sm:mt-4 sm:text-[2.9rem] lg:text-[3.5rem]">
+              Start earning on every sale today
+            </h2>
 
-              <h2 className="t-balance mt-3 w-full text-[1.75rem] font-extrabold leading-[1.15] tracking-[-0.03em] text-white min-[400px]:text-[2rem] sm:mt-4 sm:text-[2.75rem] sm:leading-[1.1] lg:text-[3.5rem] lg:leading-[1.08] lg:tracking-[-0.04em]">
-                Start earning on every sale today
-              </h2>
+            <p className="mt-4 max-w-[30rem] text-[0.95rem] leading-[1.65] text-white/65 sm:mt-5 sm:text-[1.0625rem]">
+              No stock, no upfront costs. Just your unique link and your people.
+            </p>
 
-              <p className="mt-4 max-w-[28rem] text-[0.95rem] leading-[1.65] text-white/65 sm:mt-5 sm:max-w-[32rem] sm:text-[1.0625rem] sm:leading-7 lg:text-[1.125rem]">
-                No stock, no upfront costs. Just your unique link and your people.
-              </p>
-
-              <button
-                type="button"
-                onClick={handleRegister}
-                className="t-btn group mt-7 inline-flex h-12 w-full max-w-[320px] items-center justify-center gap-2 rounded-full bg-white px-6 text-[#18181B] transition hover:-translate-y-0.5 hover:bg-[#F5F3FF] active:scale-[.97] sm:mt-9 sm:h-14 sm:w-auto sm:max-w-none sm:px-9"
-              >
-                Become a Connector
-
-                <Arrow className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </button>
+            <div className="mt-8 flex w-full justify-center sm:mt-10">
+              <CtaButton onClick={handleRegister} tone="white" />
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );

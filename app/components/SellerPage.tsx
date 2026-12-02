@@ -37,7 +37,6 @@ function SellerPhoto() {
 export default function KoomboSellerSignup() {
   return (
     <main
-      id="vendors"
       className="relative min-h-screen w-full overflow-hidden bg-white text-[#222222] antialiased"
       style={{
         fontFamily: '"Lufga", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
@@ -86,7 +85,8 @@ export default function KoomboSellerSignup() {
 
       <div className="mx-auto max-w-[1700px] px-4 py-6 sm:px-6 lg:px-8">
         <section
-          className="relative overflow-hidden rounded-[32px] lg:min-h-[760px]"
+          id="vendors"
+          className="relative scroll-mt-28 overflow-hidden rounded-[32px] lg:min-h-[760px]"
           style={{ backgroundColor: TINT }}
         >
           {/* Text column: 58% wide, photo is 42% (same split as the rider page) */}
@@ -106,10 +106,10 @@ export default function KoomboSellerSignup() {
             </p>
 
             {/* Headline */}
-            <h1 className="ks-a ks-h1" style={{ animationDelay: ".15s" }}>
+            <h2 className="ks-a ks-h1" style={{ animationDelay: ".15s" }}>
               <span className="ks-h1-dark">Turn your space</span>
               <span className="ks-h1-purple">into a thriving business</span>
-            </h1>
+            </h2>
 
             {/* AI business CTA + button (same wrapper and sizing as the rider page) */}
             <div className="ks-a mt-8 w-full max-w-[760px] lg:mt-12" style={{ animationDelay: ".25s" }}>
@@ -137,7 +137,7 @@ export default function KoomboSellerSignup() {
               </p>
 
               <Link
-                href="/lister"
+                href="/seller"
                 className="ks-btn inline-flex w-full items-center justify-center whitespace-nowrap rounded-full border-[3px] text-center font-extrabold transition-all duration-200 hover:shadow-xl active:scale-[.97] sm:w-auto"
                 style={{
                   minHeight: "clamp(56px, 4.8vw, 84px)",

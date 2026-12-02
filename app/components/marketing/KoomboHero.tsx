@@ -8,7 +8,7 @@ import {
 } from 'react';
 import Link from 'next/link';
 
-const SELLER_SIGNUP_ROUTE = '/lister';
+const SELLER_SIGNUP_ROUTE = '/seller';
 
 /* =========================================================
    ICONS
@@ -217,7 +217,7 @@ export default function KoomboHero({ onSignIn, onSignUp, onSearch, onExplore, on
   const navLinks = [
     { name: 'Home', href: '/', I: Home },
     { name: 'About', href: '/about', I: Users },
-    { name: 'Connector', href: '/lister/connectors', I: Radio },
+    { name: 'Connector', href: '/connectors', I: Radio },
     { name: 'Contact Us', href: '/contact', I: Store },
   ];
 

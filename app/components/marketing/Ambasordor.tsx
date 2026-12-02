@@ -13,7 +13,7 @@ export default function KoomboConnector({ onJoinClick }: { onJoinClick?: () => v
     } catch (e) {
       /* ignore */
     }
-    router.push('/lister/connectors');
+    router.push('/connectors');
   };
 
   return (

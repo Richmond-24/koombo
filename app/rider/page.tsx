@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import SiteHeader from '../components/SiteHeader';
+import KoomboFooter from '../components/Footer';
 
 type FormData = {
   name: string;
@@ -201,7 +203,8 @@ export default function KoomboRiderSignup({
   };
 
   return (
-    <>
+    <> 
+      <SiteHeader />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
@@ -222,8 +225,9 @@ export default function KoomboRiderSignup({
 
       <main
         id="rider"
-        className="kb-font relative min-h-screen overflow-x-hidden bg-white pb-16 text-[#17102B] sm:pb-24"
+        className="kb-font relative min-h-screen overflow-x-hidden bg-white pb-16 pt-24 text-[#17102B] sm:pb-24"
       >
+
         {/* ---------- top colour band ---------- */}
         <div
           aria-hidden="true"
@@ -241,44 +245,6 @@ export default function KoomboRiderSignup({
         </div>
 
         <div className="relative mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
-          {/* ---------- floating nav pills ---------- */}
-          <div className="flex items-center justify-between gap-3 pt-4 sm:pt-5">
-            <div className="flex items-center gap-2">
-              <span
-                className="inline-flex h-11 items-center gap-2 rounded-full px-5 text-[15px] font-extrabold text-white shadow-lg"
-                style={{ backgroundColor: TEAL_DEEP }}
-              >
-                <Sparkle className="h-4 w-4" />
-                Koombo
-              </span>
-              {onBack && (
-                <button
-                  type="button"
-                  onClick={onBack}
-                  className="inline-flex h-11 items-center rounded-full bg-white px-5 text-[15px] font-bold shadow-lg transition-colors hover:bg-[#F3EFFF] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
-                >
-                  Back
-                </button>
-              )}
-            </div>
-
-            <a
-              href="#register"
-              className="hidden h-11 items-center rounded-full bg-white px-8 text-[15px] font-bold shadow-lg transition-colors hover:bg-[#F3EFFF] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 md:inline-flex"
-            >
-              Become a delivery partner
-            </a>
-
-            <a
-              href="#register"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-bold shadow-lg transition-colors hover:bg-[#F3EFFF] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
-              style={{ color: PURPLE }}
-            >
-              Register
-              <ArrowDown className="h-4 w-4" />
-            </a>
-          </div>
-
           {/* ---------- hero frame ---------- */}
           <section
             className="mt-5 overflow-hidden rounded-[28px] border-[3px] bg-white sm:mt-6 sm:rounded-[36px]"
@@ -542,6 +508,8 @@ export default function KoomboRiderSignup({
           </div>
         </div>
       </main>
+
+      <KoomboFooter />
     </>
   );
 }

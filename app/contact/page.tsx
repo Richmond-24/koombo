@@ -60,13 +60,13 @@ const BADGE_PATH = (() => {
 
 function Badge() {
   return (
-    <div aria-hidden="true" className="relative h-[72px] w-[72px] shrink-0 sm:h-28 sm:w-28">
+    <div aria-hidden="true" className="relative h-14 w-14 shrink-0 min-[400px]:h-16 min-[400px]:w-16 sm:h-28 sm:w-28">
       <svg viewBox="0 0 100 100" className="kb-spin absolute inset-0 h-full w-full">
         <path d={BADGE_PATH} fill={TEAL} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
       </svg>
       <span className="absolute inset-0 grid place-content-center text-center font-extrabold leading-[1.05] text-white">
-        <span className="text-[12px] sm:text-[17px]">Open</span>
-        <span className="text-[15px] sm:text-[22px]">24/7</span>
+        <span className="text-[10px] min-[400px]:text-[11px] sm:text-[17px]">Open</span>
+        <span className="text-[13px] min-[400px]:text-[14px] sm:text-[22px]">24/7</span>
       </span>
     </div>
   );
@@ -74,7 +74,7 @@ function Badge() {
 
 /* Shared field styles */
 const fieldWrap =
-  'flex h-12 items-center gap-3 rounded-xl bg-[#F1F2F4] px-4 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-[#5B21B6] sm:h-14';
+  'flex h-12 min-w-0 items-center gap-3 rounded-xl bg-[#F1F2F4] px-4 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-[#5B21B6] sm:h-14';
 const inputCls =
   'h-full w-full min-w-0 bg-transparent text-base font-medium text-[#17102B] outline-none placeholder:text-[#17102B]/55';
 const focus =
@@ -135,14 +135,14 @@ export default function ContactPage() {
         }
       `}</style>
 
-      {/* ---------- top colour band ---------- */}
+      {/* ---------- top colour band (taller so the form sits clear of the header) ---------- */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-[180px] overflow-hidden sm:h-[250px]"
+        className="absolute inset-x-0 top-0 h-[230px] overflow-hidden sm:h-[320px]"
         style={{ backgroundColor: PURPLE }}
       >
         <div
-          className="absolute left-0 top-0 h-full w-24 sm:w-56"
+          className="absolute left-0 top-0 h-full w-20 sm:w-56"
           style={{
             backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 6px, transparent 6px 18px)',
           }}
@@ -152,25 +152,26 @@ export default function ContactPage() {
 
       <SiteHeader />
 
-      <div className="relative mx-auto max-w-6xl px-3 pb-12 pt-20 sm:px-6 sm:pb-16 sm:pt-28 lg:px-8 lg:pb-24">
+      {/* Extra top padding keeps the form well below the header */}
+      <div className="relative mx-auto w-full max-w-6xl px-4 pb-14 pt-32 sm:px-6 sm:pb-20 sm:pt-44 lg:px-8 lg:pb-24 lg:pt-48">
         {/* ---------- framed contact form ---------- */}
         <section
-          className="koombo-rise relative rounded-[24px] border-[3px] bg-white p-4 sm:rounded-[36px] sm:p-10 lg:p-12"
+          className="koombo-rise relative rounded-[22px] border-[3px] bg-white p-5 sm:rounded-[36px] sm:p-10 lg:p-12"
           style={{ borderColor: INK }}
         >
           <div className="flex items-start justify-between gap-3">
             <h1
-              className="kb-balance font-extrabold text-[#0D0B14]"
-              style={{ fontSize: 'clamp(2rem, 8vw, 3.75rem)', lineHeight: 1.05, letterSpacing: '-0.04em' }}
+              className="kb-balance min-w-0 font-extrabold text-[#0D0B14]"
+              style={{ fontSize: 'clamp(1.9rem, 8vw, 3.75rem)', lineHeight: 1.05, letterSpacing: '-0.04em' }}
             >
               Let&rsquo;s talk.
             </h1>
             <Badge />
           </div>
 
-          <p className="mt-3 max-w-3xl text-[15px] leading-[1.55] text-[#17102B]/85 sm:mt-5 sm:text-xl sm:leading-relaxed">
+          <p className="mt-3 max-w-3xl text-[15px] leading-[1.6] text-[#17102B]/85 sm:mt-5 sm:text-xl sm:leading-relaxed">
             Want to sell, partner with us or get help? Send us a message on this form, email us at{' '}
-            <a href={`mailto:${EMAIL}`} className={`font-semibold underline underline-offset-4 ${focus}`}>
+            <a href={`mailto:${EMAIL}`} className={`break-all font-semibold underline underline-offset-4 ${focus}`}>
               {EMAIL}
             </a>{' '}
             or chat with us on WhatsApp below.
@@ -226,7 +227,7 @@ export default function ContactPage() {
                 aria-label="Select a topic"
                 value={form.topic}
                 onChange={set('topic')}
-                className={`h-full w-full appearance-none rounded-xl bg-black pl-4 pr-24 text-base outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/50 sm:pl-5 sm:pr-28 ${
+                className={`h-full w-full appearance-none truncate rounded-xl bg-black pl-4 pr-24 text-base outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/50 sm:pl-5 sm:pr-28 ${
                   form.topic ? 'text-white' : 'text-white/60'
                 }`}
               >
@@ -251,9 +252,9 @@ export default function ContactPage() {
               <span className="sr-only">Your message</span>
               <textarea
                 required
-                rows={4}
+                rows={5}
                 placeholder="Type a message..."
-                className="min-h-28 w-full resize-y rounded-xl bg-[#F1F2F4] px-4 py-3.5 text-base font-medium text-[#17102B] outline-none transition placeholder:text-[#17102B]/55 focus:bg-white focus:ring-2 focus:ring-[#5B21B6] sm:min-h-36 sm:py-4"
+                className="min-h-36 w-full resize-y rounded-xl bg-[#F1F2F4] px-4 py-3.5 text-base font-medium text-[#17102B] outline-none transition placeholder:text-[#17102B]/55 focus:bg-white focus:ring-2 focus:ring-[#5B21B6] sm:min-h-44 sm:py-4"
                 value={form.message}
                 onChange={set('message')}
               />
@@ -280,7 +281,7 @@ export default function ContactPage() {
         <div className="koombo-rise mt-10 sm:mt-16" style={{ animationDelay: '.12s' }}>
           <h2
             className="kb-balance font-extrabold text-[#0D0B14]"
-            style={{ fontSize: 'clamp(1.5rem, 5.5vw, 2.6rem)', lineHeight: 1.1, letterSpacing: '-0.035em' }}
+            style={{ fontSize: 'clamp(1.4rem, 5.5vw, 2.6rem)', lineHeight: 1.1, letterSpacing: '-0.035em' }}
           >
             Prefer to chat? Reach us directly.
           </h2>
@@ -291,7 +292,7 @@ export default function ContactPage() {
               href={WHATSAPP_HREF}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group relative flex flex-col justify-between gap-5 overflow-hidden rounded-[24px] border-[3px] bg-gradient-to-br from-[#22B95F] via-[#1AA755] to-[#128246] p-4 text-white sm:min-h-[22rem] sm:gap-0 sm:rounded-[32px] sm:p-8 lg:col-span-7 lg:row-span-2 ${focus}`}
+              className={`group relative flex flex-col justify-between gap-5 overflow-hidden rounded-[22px] border-[3px] bg-gradient-to-br from-[#22B95F] via-[#1AA755] to-[#128246] p-4 text-white sm:min-h-[22rem] sm:gap-0 sm:rounded-[32px] sm:p-8 lg:col-span-7 lg:row-span-2 ${focus}`}
               style={{ borderColor: INK }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -342,10 +343,10 @@ export default function ContactPage() {
             {/* Call */}
             <a
               href={PHONE_HREF}
-              className={`group flex items-center justify-between gap-3 rounded-[24px] border-[3px] p-4 sm:flex-col sm:items-stretch sm:justify-between sm:gap-8 sm:rounded-[32px] sm:p-6 lg:col-span-5 ${focus}`}
+              className={`group flex items-center gap-3 rounded-[22px] border-[3px] p-4 sm:flex-col sm:items-stretch sm:justify-between sm:gap-8 sm:rounded-[32px] sm:p-6 lg:col-span-5 ${focus}`}
               style={{ borderColor: INK, backgroundColor: TINT }}
             >
-              <div className="order-1 flex items-start justify-between sm:order-none">
+              <div className="flex items-start justify-between">
                 <span className={chip}>
                   <Phone size={20} aria-hidden />
                 </span>
@@ -353,20 +354,20 @@ export default function ContactPage() {
                   <ArrowUpRight size={18} aria-hidden />
                 </span>
               </div>
-              <div className="order-2 min-w-0 flex-1 sm:order-none sm:flex-none">
+              <div className="min-w-0 flex-1 sm:flex-none">
                 <p className="text-sm font-medium text-[#17102B]/65">Call us</p>
-                <p className="mt-0.5 truncate text-lg font-extrabold tracking-[-0.03em] sm:mt-1 sm:text-2xl">
+                <p className="mt-0.5 whitespace-nowrap text-[17px] font-extrabold tracking-[-0.03em] sm:mt-1 sm:text-2xl">
                   {PHONE_DISPLAY}
                 </p>
               </div>
-              <span className="order-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#17102B]/50 ring-1 ring-[#17102B]/10 sm:hidden">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#17102B]/50 ring-1 ring-[#17102B]/10 sm:hidden">
                 <ArrowUpRight size={16} aria-hidden />
               </span>
             </a>
 
             {/* Email */}
             <div
-              className="flex items-center justify-between gap-3 rounded-[24px] border-[3px] p-4 sm:flex-col sm:items-stretch sm:justify-between sm:gap-8 sm:rounded-[32px] sm:p-6 lg:col-span-5"
+              className="flex items-center gap-3 rounded-[22px] border-[3px] p-4 sm:flex-col sm:items-stretch sm:justify-between sm:gap-8 sm:rounded-[32px] sm:p-6 lg:col-span-5"
               style={{ borderColor: INK, backgroundColor: TINT }}
             >
               <div className="flex items-start justify-between">
@@ -384,7 +385,7 @@ export default function ContactPage() {
               </div>
               <a href={`mailto:${EMAIL}`} className={`block min-w-0 flex-1 rounded-md sm:flex-none ${focus}`}>
                 <p className="text-sm font-medium text-[#17102B]/65">Email</p>
-                <p className="mt-0.5 truncate text-lg font-extrabold tracking-[-0.03em] hover:underline sm:mt-1 sm:text-2xl">
+                <p className="mt-0.5 truncate text-[17px] font-extrabold tracking-[-0.03em] hover:underline sm:mt-1 sm:text-2xl">
                   {EMAIL}
                 </p>
               </a>
@@ -402,7 +403,7 @@ export default function ContactPage() {
           {/* Location + hours */}
           <div className="mt-3 grid grid-cols-1 gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4">
             {[
-              { icon: MapPin, label: 'Location', value: 'Accra, Ghana' },
+              { icon: MapPin, label: 'Location', value: 'Sunyani, Ghana' },
               { icon: Clock, label: 'Hours', value: '24 hours, 7 days a week' },
             ].map(({ icon: Icon, label, value }) => (
               <div

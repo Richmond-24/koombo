@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { getSellerAppUrl } from "../../lib/seller-app-url";
-import { createConnectNonce } from "../../lib/telegram-connect";
+import { connectSellerTelegram, createConnectNonce, openTelegramDeepLink, pollTelegramConnect } from "../../lib/telegram-connect";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_BASE ||
@@ -27,7 +27,7 @@ export default function SellerFormTelegram({ onCreated }: { onCreated?: (sellerI
   const [videoPreviews, setVideoPreviews] = useState<string[]>([]);
 
   const telegramBotUsername = useMemo(() => (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || "SwoopCommerceBot").replace(/^@/, "").trim(), []);
-  void telegramToken;
+  void telegramBotUsername;
 
   const update = (k: string) => (e: any) => setForm((p) => ({ ...p, [k]: e.target.value }));
 
@@ -86,19 +86,17 @@ export default function SellerFormTelegram({ onCreated }: { onCreated?: (sellerI
         sellerType: body.sellerType,
         status: data?.status || body.status,
       }));
-      setTelegramToken(data?.telegramConnectionToken || null);
-      onCreated?.(sellerAccountId);
-      window.location.assign(getSellerAppUrl(`/sellers/${encodeURIComponent(sellerAccountId)}`));
+      const sessionToken = String(data?.token || data?.sellerToken || "");
+      if (sessionToken) {
+        window.localStorage.setItem("seller_token", sessionToken);
+        window.localStorage.setItem("token", sessionToken);
+      }
+      window.localStorage.setItem("seller_id", sellerAccountId);
+      window.localStorage.setItem("sellerId", sellerAccountId);
+      window.location.assign(getSellerAppUrl(`/sellers/${encodeURIComponent(sellerAccountId)}${sessionToken ? `#seller_token=${encodeURIComponent(sessionToken)}` : ""}`));
     } catch (err: any) {
       setError(err?.message || String(err) || "Unable to create seller account.");
     } finally { setBusy(false); }
-  };
-
-  const openTelegramBot = (startParam?: string) => {
-    if (typeof window === "undefined") return;
-    setTelegramConnected(true);
-    setNotice("✅ Telegram connected. You can now receive buyer notifications and reply from Telegram.");
-    window.alert("Telegram connected. You will receive buyer notifications and can reply from Telegram.");
   };
 
   const connectTelegram = async () => {
@@ -106,22 +104,23 @@ export default function SellerFormTelegram({ onCreated }: { onCreated?: (sellerI
 
     setBusy(true); setError(""); setNotice("");
     try {
-      const requestResponse = await fetch(`${API_BASE_URL}/api/sellers/telegram/connect`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sellerId, email: form.email.trim().toLowerCase() || undefined, nonce: createConnectNonce() }),
+      const nonce = createConnectNonce();
+      const link = await connectSellerTelegram({
+        sellerId,
+        email: form.email.trim().toLowerCase() || undefined,
+        nonce,
       });
-      const requestData = await requestResponse.json().catch(() => null);
-      if (!requestResponse.ok) throw new Error(requestData?.error || requestData?.message || "Unable to open Telegram.");
-
-      const telegramLink = requestData?.telegramLink;
-      if (!telegramLink) throw new Error("No Telegram link returned by the backend.");
-
-      setTelegramToken(telegramLink);
-      setTelegramConnected(true);
-      setNotice("✅ Telegram connected. You can now receive buyer notifications and reply from Telegram.");
-      if (typeof window !== "undefined") {
-        window.alert("Telegram connected. You will receive buyer notifications and can reply from Telegram.");
+      setTelegramToken(link.telegramLink);
+      setTelegramConnected(Boolean(link.alreadyConnected));
+      if (link.alreadyConnected) setNotice("Telegram is already connected to this seller.");
+      else {
+        setNotice("Telegram opened. Press Start in the bot to finish connecting your seller account.");
+        openTelegramDeepLink(link.telegramLink);
+        const status = await pollTelegramConnect({ nonce });
+        if (status?.connected) {
+          setTelegramConnected(true);
+          setNotice("Telegram connected. Buyer messages can now reach your chat.");
+        }
       }
     } catch (err: any) {
       setError(err?.message || "Unable to connect Telegram.");
@@ -194,7 +193,7 @@ export default function SellerFormTelegram({ onCreated }: { onCreated?: (sellerI
           <p className="font-bold text-lg">Seller account created successfully.</p>
           <p className="text-sm text-gray-600">Seller ID: {sellerId}</p>
           <div className="flex items-center justify-center gap-3">
-            <button onClick={connectTelegram} disabled={busy} className="px-4 py-2 rounded-full bg-[#8B5CF6] text-white font-bold disabled:opacity-60">{telegramConnected ? "Connected to Telegram" : busy ? "Connecting..." : "Connect Telegram"}</button>
+            <button onClick={connectTelegram} disabled={busy || telegramConnected} className="px-4 py-2 rounded-full bg-[#8B5CF6] text-white font-bold disabled:opacity-60">{telegramConnected ? "Connected to Telegram" : busy ? "Connecting..." : "Connect Telegram"}</button>
             <a href={getSellerAppUrl(`/sellers/${encodeURIComponent(sellerId)}`)} className="px-4 py-2 rounded-full border">View dashboard</a>
           </div>
           {notice && <p role="status" className="text-sm font-medium text-emerald-700">{notice}</p>}

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { publicSiteRoutes, siteUrl } from '../lib/site';
+import { siteUrl } from '../lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   const disallow = [
@@ -12,17 +12,22 @@ export default function robots(): MetadataRoute.Robots {
     '/lister/connectors/signup',
     '/lister/create-listing',
     '/lister/setup',
+    '/riri-ai',
+    '/sellers/',
+    '/j/',
     '/test-webhook',
   ];
 
   return {
     rules: [
-      {
-        userAgent: '*',
-        allow: publicSiteRoutes,
-        disallow,
-      },
+      { userAgent: '*', allow: '/', disallow },
+      { userAgent: 'GPTBot', allow: '/' },
+      { userAgent: 'OAI-SearchBot', allow: '/' },
+      { userAgent: 'ClaudeBot', allow: '/' },
+      { userAgent: 'anthropic-ai', allow: '/' },
+      { userAgent: 'PerplexityBot', allow: '/' },
+      { userAgent: 'Google-Extended', allow: '/' },
     ],
-    sitemap: [`${siteUrl}/sitemap.xml`],
+    sitemap: `${siteUrl}/sitemap.xml`,
   };
 }

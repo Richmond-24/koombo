@@ -31,16 +31,18 @@ function loadGsi(): Promise<void> {
         scriptPromise = null;
         reject(new Error("Google sign-in took too long to load."));
       }, 15000);
-      script.addEventListener("load", () => {
+      const handleLoad = () => {
         window.clearTimeout(timeout);
         if (window.google?.accounts?.id) resolve();
         else { scriptPromise = null; reject(new Error("Google sign-in loaded without its identity service.")); }
-      }, { once: true });
-      script.addEventListener("error", () => {
+      };
+      const handleError = () => {
         window.clearTimeout(timeout);
         scriptPromise = null;
-        reject(new Error("Google sign-in could not load."));
-      }, { once: true });
+        reject(new Error("Google sign-in could not load. Check your network and the Google OAuth configuration."));
+      };
+      script.addEventListener("load", handleLoad, { once: true });
+      script.addEventListener("error", handleError, { once: true });
       if (created) document.head.appendChild(script);
     });
   }

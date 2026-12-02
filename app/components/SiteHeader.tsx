@@ -3,19 +3,20 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Gift, Home, Info, LogIn, Menu, Phone, Play, Store, User, UserPlus, Users, X } from 'lucide-react';
+import { ArrowRight, Gift, Home, Info, LogIn, LogOut, Menu, Phone, Play, Store, User, UserPlus, Users, X } from 'lucide-react';
+import { AUTH_COMPLETED_KEY, openAuthPopup } from '../../lib/auth-popup';
 
 const navLinks = [
   { label: 'Home', href: '/', icon: Home },
   { label: 'About', href: '/about', icon: Info },
-  { label: 'Connector', href: '/lister/connectors', icon: Users },
+  { label: 'Connector', href: '/connectors', icon: Users },
   { label: 'Contact', href: '/contact', icon: Phone },
 ];
 
 export default function SiteHeader({
   ctaLabel = 'Become a Vendor',
   demoHref = '/watch-demo',
-  promoHref = '/lister',
+  promoHref = '/seller',
   loginHref = '/login',
   signupHref = '/signup',
 }: {
@@ -28,8 +29,40 @@ export default function SiteHeader({
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const [profile, setProfile] = useState<{ name: string; email: string; avatarUrl: string }>({ name: '', email: '', avatarUrl: '' });
   const profileRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const refreshProfile = () => {
+    setSignedIn(Boolean(localStorage.getItem('koombo_buyer_token')));
+    try {
+      const buyer = JSON.parse(localStorage.getItem('koombo_buyer') || '{}');
+      const name = buyer.fullName || buyer.name || buyer.firstName || localStorage.getItem('koombo_buyer_name') || '';
+      const email = buyer.email || localStorage.getItem('koombo_buyer_email') || '';
+      setProfile({ name, email, avatarUrl: buyer.avatarUrl || buyer.photoUrl || '' });
+    } catch {
+      setProfile({
+        name: localStorage.getItem('koombo_buyer_name') || '',
+        email: localStorage.getItem('koombo_buyer_email') || '',
+        avatarUrl: '',
+      });
+    }
+  };
+
+  const isSignedIn = () => hydrated && signedIn;
+
+  useEffect(() => {
+    refreshProfile();
+    setHydrated(true);
+    window.addEventListener('storage', refreshProfile);
+    window.addEventListener('koombo:auth-completed', refreshProfile);
+    return () => {
+      window.removeEventListener('storage', refreshProfile);
+      window.removeEventListener('koombo:auth-completed', refreshProfile);
+    };
+  }, []);
 
   // Lock body scroll when menu is open
   useEffect(() => {
@@ -69,10 +102,28 @@ export default function SiteHeader({
     closeTimer.current = setTimeout(() => setIsProfileOpen(false), 150);
   };
 
+  const signOut = () => {
+    const buyerAuthKeys = [
+      'koombo_buyer_token',
+      'koombo_buyer_id',
+      'koombo_buyer',
+      'koombo_buyer_name',
+      'koombo_buyer_email',
+      AUTH_COMPLETED_KEY,
+    ];
+    buyerAuthKeys.forEach((key) => localStorage.removeItem(key));
+    setProfile({ name: '', email: '', avatarUrl: '' });
+    setIsProfileOpen(false);
+    setIsMenuOpen(false);
+    window.dispatchEvent(new Event('koombo:auth-completed'));
+    window.location.assign('/');
+  };
+
   return (
     <>
+      <div className="fixed inset-x-0 top-0 z-[100]">
       {/* PROMO BANNER: deep dark gray, slim, with a soft shimmer, gift chip and a "List now" pill */}
-      <div className="kb-promo fixed left-0 right-0 top-0 z-[99] h-[30px] overflow-hidden bg-[#18181B] sm:h-[36px]">
+      <div className="kb-promo relative h-[30px] overflow-hidden bg-[#18181B] sm:h-[36px]">
         {/* soft neutral glow on both sides */}
         <div
           aria-hidden="true"
@@ -92,8 +143,8 @@ export default function SiteHeader({
           aria-label="Free flyer when you list your business today. List now"
           className="group relative mx-auto flex h-full max-w-[1400px] items-center justify-center gap-2 px-3 text-white sm:gap-3 sm:px-6 lg:px-10"
         >
-          {/* gift chip */}
-          <span className="kb-wiggle flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#7C3AED] shadow-[0_0_0_3px_rgba(255,255,255,.08)] sm:h-[22px] sm:w-[22px]">
+          {/* gift chip (teal blue) */}
+          <span className="kb-wiggle flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#0E8FA8] shadow-[0_0_0_3px_rgba(255,255,255,.08)] sm:h-[22px] sm:w-[22px]">
             <Gift className="h-[10px] w-[10px] sm:h-3 sm:w-3" strokeWidth={2.4} aria-hidden="true" />
           </span>
 
@@ -123,19 +174,25 @@ export default function SiteHeader({
       </div>
 
       {/* MAIN HEADER */}
-      <header style={{ position: 'fixed', top: 0, left: 0, right: 0 }} className="z-[100] pt-[30px] sm:pt-[36px]">
+      <header className="relative z-[100]">
         <div className="w-full rounded-b-2xl border-x-0 sm:border-x border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xl shadow-sm sm:mx-auto sm:max-w-[1400px] sm:rounded-b-2xl">
           {/* Mobile: h-16 | Desktop: h-18 */}
-          <div className="flex items-center justify-between h-16 sm:h-[72px] px-4 sm:px-6 lg:px-8">
-
-            {/* LEFT: Brand logo */}
-            <Link href="/" className="flex shrink-0 items-center" aria-label="Koombo home">
+          <div className="flex items-center justify-between h-[72px] sm:h-20 px-4 sm:px-6 lg:px-8">
+            {/* LEFT: Brand logo lockup (icon + Lufga wordmark as ONE logo) */}
+            <Link
+              href="/"
+              className="group flex shrink-0 items-center gap-0.5 sm:gap-1"
+              aria-label="Koombo home"
+            >
               <img
-                src="/logo.png"
-                alt="Koombo"
-                className="h-10 w-auto object-contain sm:h-12 lg:h-14"
-                style={{ filter: 'brightness(0) saturate(100%) invert(15%) sepia(78%) saturate(3574%) hue-rotate(256deg) brightness(83%) contrast(102%)' }}
+                src="/re.png"
+                alt=""
+                aria-hidden="true"
+                className="h-9 w-auto shrink-0 object-contain sm:h-12"
               />
+              <span className="kb-lufga -ml-0.5 whitespace-nowrap text-[48px] font-black leading-none tracking-[-0.05em] text-[#2B2D31] sm:text-[58px]">
+                Koombo
+              </span>
             </Link>
 
             {/* CENTER: Desktop Nav Only */}
@@ -161,10 +218,29 @@ export default function SiteHeader({
               >
                 <Menu size={24} className="text-[#101820]" strokeWidth={2} />
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  refreshProfile();
+                  if (isSignedIn()) setIsMenuOpen(true);
+                  else openAuthPopup('signup');
+                }}
+                className="lg:hidden grid h-10 w-10 place-items-center rounded-full bg-[#0E8FA8] text-white transition hover:bg-[#0B7287] active:scale-95"
+                aria-label={isSignedIn() ? 'Open account menu' : 'Create account or sign in'}
+              >
+                {profile.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={profile.avatarUrl} alt="" className="h-full w-full rounded-full object-cover" />
+                ) : profile.name ? (
+                  <span className="text-sm font-bold">{profile.name.trim().charAt(0).toUpperCase()}</span>
+                ) : (
+                  <User size={20} fill="currentColor" strokeWidth={0} />
+                )}
+              </button>
 
               {/* Desktop CTAs */}
               <div className="hidden lg:flex items-center gap-4 xl:gap-6">
-                <Link href="/lister" className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#101820] transition-colors hover:text-[#6D28D9]">
+                <Link href="/seller" className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#101820] transition-colors hover:text-[#6D28D9]">
                   <Store size={18} />
                   {ctaLabel}
                 </Link>
@@ -178,22 +254,32 @@ export default function SiteHeader({
                 >
                   <button
                     type="button"
-                    onClick={() => setIsProfileOpen((v) => !v)}
-                    onFocus={openProfile}
+                    onClick={() => {
+                      refreshProfile();
+                      setIsProfileOpen((open) => !open);
+                    }}
                     aria-haspopup="menu"
                     aria-expanded={isProfileOpen}
-                    aria-label="Account menu"
+                    aria-label={isSignedIn() ? 'Account menu' : 'Create account'}
                     className={`flex items-center gap-3 rounded-full border bg-white py-1.5 pl-3.5 pr-1.5 transition-shadow hover:shadow-md ${
                       isProfileOpen ? 'border-[#D1D5DB] shadow-md' : 'border-[#DDDDDD]'
                     }`}
                   >
                     <Menu size={18} className="text-[#101820]" strokeWidth={2.2} />
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6D28D9] text-white">
-                      <User size={18} fill="currentColor" strokeWidth={0} />
+                    {/* profile icon (teal blue) */}
+                    <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-[#0E8FA8] text-white">
+                      {profile.avatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={profile.avatarUrl} alt="" className="h-full w-full object-cover" />
+                      ) : profile.name ? (
+                        <span className="text-xs font-bold leading-none">{profile.name.trim().charAt(0).toUpperCase()}</span>
+                      ) : (
+                        <User size={18} fill="currentColor" strokeWidth={0} />
+                      )}
                     </span>
                   </button>
 
-                  {/* Dropdown */}
+                  {/* Signed-in profile details appear on hover or click. */}
                   <div
                     role="menu"
                     aria-label="Account"
@@ -204,22 +290,50 @@ export default function SiteHeader({
                     }`}
                   >
                     <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white py-2 shadow-[0_8px_30px_rgba(0,0,0,0.14)]">
-                      <Link
-                        href={signupHref}
+                      {isSignedIn() ? (
+                        <>
+                          <div className="border-b border-[#E5E7EB] px-4 py-3">
+                            <p className="truncate text-sm font-bold text-[#101820]">{profile.name || 'Your account'}</p>
+                            {profile.email && <p className="mt-1 truncate text-xs text-gray-500">{profile.email}</p>}
+                          </div>
+                          {/* Sign out button */}
+                          {isSignedIn() && (
+                            <button
+                              type="button"
+                              onClick={signOut}
+                              className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] text-[#101820] transition-colors hover:bg-gray-50"
+                            >
+                              <LogOut size={18} className="text-[#EF4444]" />
+                              Sign out
+                            </button>
+                          )}
+                        </>
+                      ) : <>
+                      <button
+                        type="button"
                         role="menuitem"
-                        className="flex items-center gap-3 px-4 py-3 text-[15px] font-semibold text-[#101820] transition-colors hover:bg-gray-50"
+                        onClick={() => {
+                          setIsProfileOpen(false);
+                          openAuthPopup('signup');
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] font-semibold text-[#101820] transition-colors hover:bg-gray-50"
                       >
-                        <UserPlus size={18} className="text-[#6D28D9]" />
+                        <UserPlus size={18} className="text-[#0E8FA8]" />
                         Create account
-                      </Link>
-                      <Link
-                        href={loginHref}
+                      </button>
+                      <button
+                        type="button"
                         role="menuitem"
-                        className="flex items-center gap-3 px-4 py-3 text-[15px] text-[#101820] transition-colors hover:bg-gray-50"
+                        onClick={() => {
+                          setIsProfileOpen(false);
+                          openAuthPopup('signin');
+                        }}
+                        className="flex w-full items-center gap-3 px-4 py-3 text-left text-[15px] text-[#101820] transition-colors hover:bg-gray-50"
                       >
                         <LogIn size={18} className="text-[#6B7280]" />
                         Log in
-                      </Link>
+                      </button>
+                      </>}
 
                       <div className="my-2 border-t border-[#E5E7EB]" />
 
@@ -232,13 +346,14 @@ export default function SiteHeader({
                         {ctaLabel}
                       </Link>
                       <Link
-                        href={demoHref}
+                        href="/connectors"
                         role="menuitem"
                         className="flex items-center gap-3 px-4 py-3 text-[15px] text-[#101820] transition-colors hover:bg-gray-50"
                       >
-                        <Play size={18} className="text-[#6B7280]" />
-                        Watch Demo
+                        <Users size={18} className="text-[#6B7280]" />
+                        Connectors
                       </Link>
+
                     </div>
                   </div>
                 </div>
@@ -247,6 +362,8 @@ export default function SiteHeader({
           </div>
         </div>
       </header>
+      </div>
+      <div aria-hidden="true" className="h-[102px] sm:h-[116px]" />
 
       {/* MOBILE SLIDE-OUT MENU DRAWER - Full width */}
       {isMenuOpen && (
@@ -254,9 +371,19 @@ export default function SiteHeader({
           <div className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-[110] lg:hidden animate-fadeIn" onClick={() => setIsMenuOpen(false)} />
           <div className="fixed top-0 left-0 bottom-0 w-full bg-white z-[120] lg:hidden shadow-2xl animate-slideIn overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
             <div className="p-5 flex flex-col h-full">
-              {/* Drawer Header */}
+              {/* Drawer Header: same logo lockup as the main header */}
               <div className="flex items-center justify-between mb-6">
-                <img src="/logo.png" alt="Koombo" className="h-10 w-auto sm:h-12" style={{ filter: 'brightness(0) saturate(100%) invert(15%) sepia(78%) saturate(3574%) hue-rotate(256deg) brightness(83%) contrast(102%)' }} />
+                <Link
+                  href="/"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="flex shrink-0 items-center gap-0.5"
+                  aria-label="Koombo home"
+                >
+                  <img src="/re.png" alt="" aria-hidden="true" className="h-9 w-auto shrink-0 object-contain sm:h-12" />
+                  <span className="kb-lufga -ml-0.5 whitespace-nowrap text-[48px] font-black leading-none tracking-[-0.05em] text-[#2B2D31] sm:text-[58px]">
+                    Koombo
+                  </span>
+                </Link>
                 <button onClick={() => setIsMenuOpen(false)} className="p-2 rounded-full hover:bg-gray-100 transition-colors" aria-label="Close menu">
                   <X size={22} className="text-[#101820]" strokeWidth={2} />
                 </button>
@@ -278,18 +405,41 @@ export default function SiteHeader({
 
               {/* Mobile CTAs */}
               <div className="mt-6 pt-6 border-t border-gray-100 space-y-3">
-                <Link href="/lister" onClick={() => setIsMenuOpen(false)} className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border border-gray-200 text-base font-semibold text-[#101820] hover:bg-gray-50 transition-all">
+                <Link href="/seller" onClick={() => setIsMenuOpen(false)} className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border border-gray-200 text-base font-semibold text-[#101820] hover:bg-gray-50 transition-all">
                   <Store size={18} strokeWidth={2} />
                   {ctaLabel}
                 </Link>
-                <Link href={signupHref} onClick={() => setIsMenuOpen(false)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-3 text-base font-bold text-white transition-all hover:bg-[#5B21B6]">
-                  <UserPlus size={18} strokeWidth={2} />
-                  Create account
-                </Link>
-                <Link href={loginHref} onClick={() => setIsMenuOpen(false)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-base font-semibold text-[#101820] hover:bg-gray-50 transition-all">
-                  <LogIn size={18} strokeWidth={2} />
-                  Log in
-                </Link>
+                {isSignedIn() ? (
+                  <div className="space-y-2 rounded-xl border border-gray-200 p-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0E8FA8] font-bold text-white">
+                        {profile.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={profile.avatarUrl} alt="" className="h-full w-full object-cover" />
+                        ) : profile.name ? profile.name.trim().charAt(0).toUpperCase() : <User size={20} fill="currentColor" strokeWidth={0} />}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-[#101820]">{profile.name || 'Your account'}</p>
+                        {profile.email && <p className="truncate text-xs text-gray-500">{profile.email}</p>}
+                      </div>
+                    </div>
+                    <button type="button" onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-base font-semibold text-red-600 transition-all hover:bg-red-50">
+                      <LogOut size={18} strokeWidth={2} />
+                      Sign out
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => { setIsMenuOpen(false); openAuthPopup('signup'); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-3 text-base font-bold text-white transition-all hover:bg-[#5B21B6]">
+                      <UserPlus size={18} strokeWidth={2} />
+                      Create account
+                    </button>
+                    <button type="button" onClick={() => { setIsMenuOpen(false); openAuthPopup('signin'); }} className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-base font-semibold text-[#101820] hover:bg-gray-50 transition-all">
+                      <LogIn size={18} strokeWidth={2} />
+                      Log in
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -307,8 +457,8 @@ export default function SiteHeader({
         .kb-promo { animation: kb-slide-down 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
         @keyframes kb-shine-move {
-          0%   { transform: translateX(-120%) skewX(-20deg); }
-          55%, 100% { transform: translateX(420%) skewX(-20deg); }
+          0%   { transform: translateX(-120%); skewX(-20deg); }
+          55%, 100% { transform: translateX(420%); skewX(-20deg); }
         }
         .kb-shine {
           background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
@@ -326,6 +476,10 @@ export default function SiteHeader({
 
         @media (prefers-reduced-motion: reduce) {
           .kb-promo, .kb-shine, .kb-wiggle { animation: none !important; }
+        }
+
+        .kb-lufga {
+          font-family: 'Lufga', 'DM Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
         }
       `}</style>
     </>

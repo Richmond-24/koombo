@@ -2,22 +2,22 @@ export const siteName = 'Koombo';
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
   ? process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, '')
-  : 'https://www.koombo.app';
+  : 'https://koomboapp.com';
 
 export const defaultDescription =
-  'Koombo is a community marketplace for discovering authentic products, connecting with trusted sellers, and growing local businesses through direct commerce.';
+  'Koombo is preparing an agentic social commerce platform for Africa, helping people discover products and giving Ghanaian and African businesses tools to grow through online selling and direct customer connections.';
 
 export const defaultKeywords = [
-  'Koombo',
-  'local marketplace',
-  'buy and sell in Ghana',
-  'community marketplace',
-  'trusted sellers',
-  'product discovery',
-  'shopping app Ghana',
-  'seller marketplace',
-  'online marketplace',
-  'Koombo shop',
+  'social commerce in Africa',
+  'agentic commerce in Africa',
+  'AI-powered commerce',
+  'AI shopping assistants',
+  'online marketplace Ghana',
+  'buy and sell online Ghana',
+  'African marketplace for sellers',
+  'digital commerce for African businesses',
+  'Ghanaian online shopping',
+  'African e-commerce',
 ];
 
 export const publicSiteRoutes = [
@@ -26,9 +26,9 @@ export const publicSiteRoutes = [
   '/shop',
   '/contact',
   '/watch-demo',
-  '/seller',
   '/lister',
   '/lister/connectors',
+  '/rider',
   '/privacy-policy',
   '/cookie-policy',
   '/terms',

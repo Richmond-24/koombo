@@ -224,7 +224,7 @@ const audiences = [
     headline: 'Your products deserve to be discovered.',
     body: 'Reach new customers and turn conversations into sales.',
     cta: 'Start selling',
-    href: '/lister/connectors',
+    href: '/connectors',
   },
   {
     id: 'creators',
@@ -233,7 +233,7 @@ const audiences = [
     headline: 'Turn your influence into opportunity.',
     body: 'Share authentic recommendations and earn from the products you promote.',
     cta: 'Explore opportunities',
-    href: '/lister/connectors',
+    href: '/connectors',
   },
   {
     id: 'connectors',
@@ -242,7 +242,7 @@ const audiences = [
     headline: 'Make connections. Create value. Earn.',
     body: 'Introduce businesses to buyers and earn through eligible referrals.',
     cta: 'Become a connector',
-    href: '/lister/connectors',
+    href: '/connectors',
   },
 ];
 
@@ -1048,7 +1048,7 @@ export default function AboutPage() {
                   </Link>
 
                   <Link
-                    href="/lister/connectors"
+                    href="/connectors"
                     className={`inline-flex items-center justify-center gap-2 rounded-full border-2 border-white px-6 py-3 text-sm font-bold text-white transition duration-200 hover:bg-white hover:text-black sm:px-7 sm:py-3.5 sm:text-base ${focus}`}
                   >
                     Join the community

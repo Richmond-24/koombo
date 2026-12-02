@@ -69,7 +69,7 @@ const audiences = [
     description:
       'Showcase your products, tell your business story, connect with potential customers, and create more opportunities to grow.',
     icon: Store,
-    href: '/lister/connectors',
+    href: '/connectors',
     linkText: 'Grow your business',
     number: '02',
   },
@@ -79,7 +79,7 @@ const audiences = [
     description:
       'Help people discover products and businesses through engaging content, authentic recommendations, and creative storytelling.',
     icon: Video,
-    href: '/lister/connectors',
+    href: '/connectors',
     linkText: 'Explore opportunities',
     number: '03',
   },
@@ -89,7 +89,7 @@ const audiences = [
     description:
       'Help businesses reach new audiences by introducing them to opportunities within the Koombo community. Eligible activities may offer earning opportunities.',
     icon: Handshake,
-    href: '/lister/connectors',
+    href: '/connectors',
     linkText: 'Join the community',
     number: '04',
   },
@@ -165,7 +165,7 @@ export default function AboutPage() {
             </Link>
 
             <Link
-              href="/lister/connectors"
+              href="/connectors"
               className="inline-flex items-center gap-2 rounded-full bg-[#4C1D95] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#5B21B6] sm:px-5"
             >
               Join Koombo
@@ -508,7 +508,7 @@ export default function AboutPage() {
               </p>
 
               <Link
-                href="/lister/connectors"
+                href="/connectors"
                 className="mt-7 inline-flex items-center gap-2 font-bold text-[#5B21B6] transition hover:gap-3"
               >
                 Find your place on Koombo
@@ -658,7 +658,7 @@ export default function AboutPage() {
                 </Link>
 
                 <Link
-                  href="/lister/connectors"
+                  href="/connectors"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D6C6F7] bg-white/80 px-6 py-3.5 font-bold text-[#4C1D95] transition hover:bg-white"
                 >
                   Join our community
@@ -692,7 +692,7 @@ export default function AboutPage() {
             </div>
 
             <Link
-              href="/lister/connectors"
+              href="/connectors"
               className="inline-flex w-fit items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 font-bold text-[#4C1D95] transition hover:-translate-y-0.5 hover:bg-[#F3EFFF]"
             >
               Get started with Koombo
