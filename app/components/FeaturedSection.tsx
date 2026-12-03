@@ -1,46 +1,109 @@
-import Link from 'next/link';
+'use client';
+
+import { useState } from 'react';
+
+/* =========================================================
+   BRANDS: official marks from the Simple Icons CDN
+   (served in each brand's own color)
+========================================================= */
+
+const BRANDS = [
+  { name: 'Product Hunt', src: 'https://cdn.simpleicons.org/producthunt' },
+  { name: 'Crunchbase', src: 'https://cdn.simpleicons.org/crunchbase' },
+  { name: 'TechCrunch', src: 'https://cdn.simpleicons.org/techcrunch' },
+  { name: 'Wellfound', src: 'https://cdn.simpleicons.org/wellfound' },
+];
+
+function BrandLogo({ name, src }: { name: string; src: string }) {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <span className="inline-flex items-center gap-2 sm:gap-3">
+      {!failed && (
+        <img
+          src={src}
+          alt=""
+          draggable={false}
+          loading="lazy"
+          onError={() => setFailed(true)}
+          className="h-7 w-7 shrink-0 select-none object-contain min-[400px]:h-8 min-[400px]:w-8 sm:h-9 sm:w-9 lg:h-11 lg:w-11"
+        />
+      )}
+      <span className="text-lg font-bold leading-none tracking-tight text-[#252525] min-[400px]:text-xl sm:text-2xl lg:text-[26px]">
+        {name}
+      </span>
+    </span>
+  );
+}
+
+/* =========================================================
+   SECTION
+========================================================= */
 
 export default function FeaturedSection() {
+  const renderRow = (hidden: boolean) => (
+    <ul
+      className="feat-row flex shrink-0 items-center gap-10 pr-10 sm:gap-14 sm:pr-14 lg:gap-20 lg:pr-20"
+      aria-hidden={hidden || undefined}
+      {...(hidden ? { 'data-clone': 'true' } : {})}
+    >
+      {BRANDS.map((b) => (
+        <li key={b.name} className="inline-flex shrink-0 cursor-default select-none items-center">
+          <BrandLogo name={b.name} src={b.src} />
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     <section
       aria-labelledby="featured-heading"
-      className="border-y border-[#ECE8E2] bg-[#FBFAF8] px-4 py-2.5 sm:py-3"
+      className="featured-section border-y border-[#ECE8E2] bg-[#FBFAF8] px-0 py-5 sm:py-6 lg:py-8"
+      style={{ fontFamily: "var(--font-featured), sans-serif" }}
     >
-      <div className="mx-auto flex max-w-[1100px] items-center justify-center gap-2">
+      <style>{`
+        @keyframes featFadeUp {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: none; }
+        }
+        @keyframes featScroll {
+          from { transform: translateX(0); }
+          to { transform: translateX(-100%); }
+        }
+        .feat-label { animation: featFadeUp .7s cubic-bezier(.16,1,.3,1) both; }
+        .feat-marquee {
+          animation: featFadeUp .8s .15s cubic-bezier(.16,1,.3,1) both;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+        }
+        .feat-track { width: max-content; }
+        .feat-row { animation: featScroll 28s linear infinite; }
+        @media (min-width: 1024px) { .feat-row { animation-duration: 36s; } }
+        .feat-marquee:hover .feat-row { animation-play-state: paused; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .feat-label, .feat-marquee { animation: none !important; }
+          .feat-marquee { -webkit-mask-image: none; mask-image: none; }
+          .feat-track { width: auto; justify-content: center; padding: 0 1rem; }
+          .feat-row { animation: none !important; flex-wrap: wrap; justify-content: center; row-gap: 1.25rem; padding-right: 0; }
+          .feat-row[data-clone] { display: none; }
+        }
+      `}</style>
+
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-4 sm:gap-5">
         <h2
           id="featured-heading"
-          className="m-0 text-[8px] font-medium uppercase leading-none tracking-[0.12em] text-[#77716B] sm:text-[9px]"
+          className="feat-label m-0 px-4 text-center text-[9px] font-medium uppercase leading-none tracking-[0.22em] text-[#77716B] sm:text-[10px]"
         >
-          Featured on
+          Featured &amp; listed on
         </h2>
-        <Link
-          href="https://www.producthunt.com/search?q=Koombo"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Find Koombo on Product Hunt"
-          className="group inline-flex items-center gap-1.5 rounded-md py-0.5 transition-opacity hover:opacity-75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DA552F]"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 40 40"
-            className="h-[14px] w-[14px] shrink-0 sm:h-5 sm:w-5"
-          >
-            <path
-              d="M40 20c0 11.046-8.954 20-20 20S0 31.046 0 20 8.954 0 20 0s20 8.954 20 20"
-              fill="#DA552F"
-            />
-            <path
-              d="M22.667 20H17v-6h5.667a3 3 0 0 1 0 6m0-10H13v20h4v-6h5.667a7 7 0 0 0 0-14"
-              fill="#FFFFFF"
-            />
-          </svg>
-          <span
-            aria-hidden="true"
-            className="text-[10px] font-semibold leading-none tracking-tight text-[#252525] sm:text-xs"
-          >
-            Product Hunt
-          </span>
-        </Link>
+
+        <div className="feat-marquee w-full overflow-hidden">
+          <div className="feat-track flex">
+            {renderRow(false)}
+            {renderRow(true)}
+          </div>
+        </div>
       </div>
     </section>
   );

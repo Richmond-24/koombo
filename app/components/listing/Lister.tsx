@@ -85,7 +85,7 @@ function FadeIn({ children, delay = 0, className = "", from = "up" }: { children
   const [ref, v] = useInView();
   const hidden = { up: "translate-y-10", left: "-translate-x-10", right: "translate-x-10", scale: "scale-90" }[from];
   return (
-    <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={`transition-all duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] ${v ? "opacity-100 translate-x-0 translate-y-0 scale-100" : `opacity-0 ${hidden}`} ${className}`}>
+    <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={`transition-all duration-900 ease-[cubic-bezier(.16,1,.3,1)] ${v ? "opacity-100 translate-x-0 translate-y-0 scale-100" : `opacity-0 ${hidden}`} ${className}`}>
       {children}
     </div>
   );
@@ -110,7 +110,7 @@ function BrandMarquee() {
   const brands = ["NIKE", "adidas", "Apple", "GUCCI", "DIOR", "Samsung", "PUMA"];
   return (
     <section className="bg-white border-b border-slate-100 overflow-hidden">
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
+      <div className="max-w-350 mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-[#5B21B6]">Trusted Brands</p>
         <h2 className="mt-1 mb-6 text-xl sm:text-2xl font-extrabold tracking-tight">Shop from your favorite brands</h2>
         <div className="relative overflow-hidden">
@@ -119,8 +119,8 @@ function BrandMarquee() {
               <span key={i} className="mx-8 sm:mx-12 text-2xl font-black tracking-tight text-[#5B21B6] opacity-60 hover:opacity-100 transition-opacity">{b}</span>
             ))}
           </div>
-          <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-white to-transparent pointer-events-none" />
-          <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-white to-transparent pointer-events-none" />
+          <div className="absolute left-0 top-0 bottom-0 w-20 bg-linear-to-r from-white to-transparent pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-20 bg-linear-to-l from-white to-transparent pointer-events-none" />
         </div>
       </div>
     </section>
@@ -194,7 +194,7 @@ function PaymentMarquee() {
 
   return (
     <section className="overflow-hidden border-b border-slate-100 bg-[#F7F5FD]">
-      <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
+      <div className="mx-auto max-w-350 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-[.2em] text-[#5B21B6]">Flexible payments</p>
@@ -216,8 +216,8 @@ function PaymentMarquee() {
           <div className="flex whitespace-nowrap animate-marquee-reverse">
             {rowReverse.map((m, i) => <PaymentChip key={`b-${i}`} {...m} />)}
           </div>
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-[#F7F5FD] to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-gradient-to-l from-[#F7F5FD] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-linear-to-r from-[#F7F5FD] to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-20 bg-linear-to-l from-[#F7F5FD] to-transparent" />
         </div>
       </div>
     </section>
@@ -256,7 +256,7 @@ function SellerIntro({ onStart, totalSteps = 6 }: { onStart: () => void; totalSt
   const perks = ["Free to join", "Takes about 2 minutes", "Go live today"];
 
   return (
-    <section className="relative overflow-hidden bg-white px-4 pb-14 pt-[96px] sm:px-6 sm:pb-20 sm:pt-[116px] lg:pb-24 lg:pt-[128px]">
+    <section className="relative overflow-hidden bg-white px-4 pb-14 pt-24 sm:px-6 sm:pb-20 sm:pt-29 lg:pb-24 lg:pt-32">
       <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.02fr_.98fr] lg:gap-16">
         {/* ---------- TEXT SIDE ---------- */}
         <div className="text-center lg:text-left">
@@ -270,7 +270,7 @@ function SellerIntro({ onStart, totalSteps = 6 }: { onStart: () => void; totalSt
             style={{ fontFamily: "'DM Sans', 'Inter', sans-serif", animationDelay: ".08s" }}
           >
             Set up your{" "}
-            <span className="bg-gradient-to-r from-[#5B21B6] via-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">seller account</span>
+            <span className="bg-linear-to-r from-[#5B21B6] via-[#7C3AED] to-[#8B5CF6] bg-clip-text text-transparent">seller account</span>
           </h1>
 
           <p className="ki-rise mx-auto mt-4 max-w-md text-[15px] leading-7 text-slate-600 sm:mt-5 sm:text-lg sm:leading-8 lg:mx-0" style={{ animationDelay: ".16s" }}>
@@ -281,7 +281,7 @@ function SellerIntro({ onStart, totalSteps = 6 }: { onStart: () => void; totalSt
             <button
               type="button"
               onClick={onStart}
-              className="group relative inline-flex h-14 w-full max-w-sm items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-[#5B21B6] px-10 text-lg font-bold text-white shadow-[0_18px_40px_-14px_rgba(91,33,182,0.75)] transition-colors hover:bg-[#4C1D95] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/30 sm:h-16 sm:w-auto sm:min-w-[240px]"
+              className="group relative inline-flex h-14 w-full max-w-sm items-center justify-center gap-2.5 overflow-hidden rounded-2xl bg-[#5B21B6] px-10 text-lg font-bold text-white shadow-[0_18px_40px_-14px_rgba(91,33,182,0.75)] transition-colors hover:bg-[#4C1D95] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/30 sm:h-16 sm:w-auto sm:min-w-60"
             >
               Get started
               <ArrowRightIcon />
@@ -299,11 +299,11 @@ function SellerIntro({ onStart, totalSteps = 6 }: { onStart: () => void; totalSt
         </div>
 
         {/* ---------- SHOP PREVIEW CARDS ---------- */}
-        <div className="ki-rise relative mx-auto w-full max-w-[360px] pb-4 pt-4 min-[400px]:max-w-[380px] sm:max-w-[420px] md:max-w-[460px]" style={{ animationDelay: ".2s" }} aria-hidden="true">
+        <div className="ki-rise relative mx-auto w-full max-w-90 pb-4 pt-4 min-[400px]:max-w-95 sm:max-w-105 md:max-w-115" style={{ animationDelay: ".2s" }} aria-hidden="true">
           <div className="relative overflow-hidden rounded-[28px] border border-[#E4DFF0] bg-white shadow-[0_40px_80px_-35px_rgba(36,19,63,0.55)]">
-            <div className="relative h-24 overflow-hidden bg-gradient-to-br from-[#24133F] via-[#5B21B6] to-[#8B5CF6] min-[400px]:h-28">
+            <div className="relative h-24 overflow-hidden bg-linear-to-br from-[#24133F] via-[#5B21B6] to-[#8B5CF6] min-[400px]:h-28">
               <Photo id={PHOTOS.cover} w={900} />
-              <span className="absolute inset-0 bg-gradient-to-br from-[#24133F]/85 via-[#5B21B6]/65 to-[#8B5CF6]/45" />
+              <span className="absolute inset-0 bg-linear-to-br from-[#24133F]/85 via-[#5B21B6]/65 to-[#8B5CF6]/45" />
               <span className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/10" />
               <span className="absolute -bottom-12 left-12 h-28 w-28 rounded-full bg-white/10" />
               <span className="absolute left-3.5 top-3.5 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur max-[359px]:hidden">Your shop preview</span>
@@ -336,7 +336,7 @@ function SellerIntro({ onStart, totalSteps = 6 }: { onStart: () => void; totalSt
                   { n: "Tote bag", p: "GH₵180", g: "from-[#10B981] to-[#0D9488]", img: PHOTOS.tote },
                 ].map((it) => (
                   <div key={it.n} className="min-w-0">
-                    <span className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-gradient-to-br ${it.g} text-white/90`}><BagIcon size={22} /><Photo id={it.img} w={300} /></span>
+                    <span className={`relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-linear-to-br ${it.g} text-white/90`}><BagIcon size={22} /><Photo id={it.img} w={300} /></span>
                     <p className="mt-1.5 truncate text-[11px] font-bold text-[#12161C]">{it.n}</p>
                     <p className="text-[11px] font-extrabold text-[#5B21B6]">{it.p}</p>
                   </div>
@@ -801,7 +801,7 @@ export default function TelegramListPage() {
   }, []);
 
   return (
-    <div className="min-h-[100dvh] bg-[#F4F8F9] text-[#12161C] overflow-x-hidden" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
+    <div className="min-h-dvh bg-[#F4F8F9] text-[#12161C] overflow-x-hidden" style={{ fontFamily: "'Inter', system-ui, sans-serif" }}>
       <style jsx global>{`
         html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
         @keyframes gentle-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-9px)} }
@@ -830,12 +830,12 @@ export default function TelegramListPage() {
 
       {/* SETUP WIZARD: preview on the left, form on the right (desktop); stacked on mobile. */}
       {!showIntro && step > 0 && (
-        <main className="min-h-[100dvh] pt-[76px]">
+        <main className="min-h-dvh pt-19">
           <section className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:py-12">
             <div className="lg:grid lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)] lg:items-start lg:gap-10 xl:gap-16">
 
               {/* ============ LEFT (desktop only): sticky shop preview ============ */}
-              <aside className="hidden lg:sticky lg:top-[100px] lg:block">
+              <aside className="hidden lg:sticky lg:top-25 lg:block">
                 <PreviewPanel data={formData} subStep={subStep} telegramConnected={telegramConnected} />
               </aside>
 
@@ -920,7 +920,7 @@ export default function TelegramListPage() {
                                   key={category}
                                   onClick={() => toggleCategory(category)}
                                   aria-pressed={on}
-                                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border-2 px-3.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/20 ${
+                                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-3.5 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/20 ${
                                     on ? "border-[#5B21B6] bg-[#F3EFFF] text-[#4C1D95]" : "border-[#E4DFF0] bg-white text-slate-700 hover:border-[#C9BEE8]"
                                   }`}
                                 >
@@ -1070,7 +1070,7 @@ export default function TelegramListPage() {
 
       {/* LANDING */}
       {!showIntro && step === 0 && (
-        <div className="pt-[76px]">
+        <div className="pt-19">
 
           <BrandMarquee />
 

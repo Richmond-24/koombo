@@ -269,11 +269,11 @@ function HeroImage({ mode = 'shop' }: { mode?: Mode }) {
           </div>
         )}
 
-        {/* Floating UI card */}
+        {/* Floating UI card (hidden on mobile, shown from sm up) */}
         {current && (
           <div
             key={`${mode}-${current.src}`}
-            className="koombo-card-in absolute bottom-[72px] left-3 right-3 z-30 sm:bottom-6 sm:left-6 sm:right-auto sm:w-[360px]"
+            className="koombo-card-in absolute bottom-[72px] left-3 right-3 z-30 hidden sm:bottom-6 sm:left-6 sm:right-auto sm:block sm:w-[360px]"
           >
             <div className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-white/50 bg-white/90 p-2.5 shadow-[0_18px_40px_-12px_rgba(20,8,50,0.5)] backdrop-blur-2xl sm:gap-4 sm:rounded-[22px] sm:p-3.5">
               <img src={current.src} alt="" draggable={false} className="h-11 w-11 shrink-0 rounded-xl object-cover sm:h-16 sm:w-16" />

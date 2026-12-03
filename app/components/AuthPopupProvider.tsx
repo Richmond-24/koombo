@@ -48,6 +48,7 @@ export default function AuthPopupProvider() {
       const response = await fetch(`${getApiBaseUrl()}/api/bonanza/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ credential }),
       });
       const data = await response.json().catch(() => null);

@@ -340,12 +340,12 @@ export default function ConnectorDashboard() {
     return (
       <div className="kd min-h-screen px-4 sm:px-8 py-6 sm:py-8">
         <Styles />
-        <div className="max-w-7xl mx-auto space-y-5 sm:space-y-6">
-          <div className="skeleton h-10 w-48 sm:w-56" />
-          <div className="skeleton h-48 sm:h-56" />
+        <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+          <div className="skeleton h-9 w-44 sm:w-56" />
+          <div className="skeleton h-44 sm:h-56" />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="skeleton h-28 sm:h-32" />
+              <div key={i} className="skeleton h-24 sm:h-32" />
             ))}
           </div>
         </div>
@@ -371,6 +371,7 @@ export default function ConnectorDashboard() {
 
   const firstName = (connector.fullName?.split(' ')[0] || '').trim();
   const initials = (connector.fullName?.charAt(0) || '?').toUpperCase();
+  const activity = analytics?.recentActivity ?? [];
 
   return (
     <div className="kd min-h-screen">
@@ -431,29 +432,18 @@ export default function ConnectorDashboard() {
       <div className="lg:pl-[264px]">
         {/* Top bar */}
         <header className="topbar sticky top-0 z-30">
-          <div className="px-3 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+          <div className="px-3 sm:px-8 h-14 sm:h-[72px] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <button aria-label="Open menu" aria-expanded={navOpen} onClick={() => setNavOpen(true)} className="icon-btn lg:hidden">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h10" /></svg>
               </button>
               <div className="flex items-center gap-2 lg:hidden min-w-0">
-                <img src="/re.png" alt="" className="w-8 h-8 object-contain shrink-0" />
-                <span className="font-display font-semibold text-lg truncate">Koombo</span>
+                <img src="/re.png" alt="Koombo" className="w-8 h-8 object-contain shrink-0" />
               </div>
               <h2 className="hidden lg:block font-display text-xl font-semibold truncate">Connector dashboard</h2>
             </div>
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-              <button onClick={() => goTo('invite')} className="btn btn-purple hidden sm:inline-flex">
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                Invite a seller
-              </button>
-              <button aria-label="Notifications" onClick={() => goTo('merch')} className="icon-btn relative">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-                <span className="absolute top-2.5 right-3 w-2 h-2 rounded-full bg-[var(--teal)] ping-dot" />
-              </button>
-              <div className="flex items-center gap-3 sm:pl-3 sm:border-l border-[var(--line)]">
+              <div className="flex items-center gap-3">
                 <div className="hidden sm:flex flex-col items-end leading-tight">
                   <span className="text-sm font-semibold truncate max-w-[150px]">{connector.fullName}</span>
                   <span className="text-[11px] t-mute flex items-center gap-1.5">
@@ -466,31 +456,48 @@ export default function ConnectorDashboard() {
           </div>
         </header>
 
-        <main className="px-4 sm:px-8 py-5 sm:py-8 max-w-[1280px] mx-auto space-y-5 sm:space-y-6 fade-main">
-          {/* Overview */}
-          <section id="overview" className="scroll-mt-24">
-            <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight">Welcome back, {firstName}</h1>
-            <p className="t-mute mt-2 text-sm sm:text-base max-w-xl">Bring businesses to Koombo and refer products. You earn {COMMISSION_RATE}% commission on what they sell.</p>
+        <main className="main-pad px-4 sm:px-8 pt-4 sm:pt-8 max-w-[1280px] mx-auto space-y-4 sm:space-y-6 fade-main">
+          {/* Greeting + quick actions */}
+          <section id="overview" className="scroll-mt-20 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <h1 className="font-display text-[1.65rem] sm:text-4xl font-semibold tracking-tight leading-tight break-words">Welcome back, {firstName}</h1>
+              <p className="t-mute mt-1.5 text-sm sm:text-base max-w-xl">Bring businesses to Koombo and refer products. You earn {COMMISSION_RATE}% commission on what they sell.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:hidden">
+              <button onClick={() => goTo('invite')} className="btn btn-purple">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+                Invite a seller
+              </button>
+              <button onClick={() => goTo('earnings')} className="btn btn-teal-ghost">Withdraw</button>
+            </div>
           </section>
 
+          {/* Stats */}
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+            <StatCard title="Total earnings" value={`GH₵${earnings.toFixed(2)}`} subtitle={`${COMMISSION_RATE}% on seller sales`} icon="currency" tone="purple" />
+            <StatCard title="Sellers recruited" value={Math.round(totalReferrals)} subtitle={`${activeSellerCount} active`} icon="users" tone="teal" />
+            <StatCard title="This period" value={Math.round(referralsInRange)} subtitle={`Last ${timeRange}`} icon="chart" tone="purple" />
+            <StatCard title="Recent activity" value={activity.length} subtitle="Signups and sales" icon="activity" tone="teal" />
+          </div>
+
           {/* Commission + payout */}
-          <div className="grid gap-5 sm:gap-6 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
             <section className="hero lg:col-span-2 rounded-3xl p-5 sm:p-8" aria-label="Commission information">
               <div className="hero-orb" aria-hidden />
               <div className="relative">
                 <p className="text-[#CDB8F2] text-sm">Your commission rate</p>
-                <div className="mt-2 flex items-end gap-3 sm:gap-4 flex-wrap">
-                  <span className="font-display text-6xl sm:text-8xl font-bold leading-none tracking-tight">{COMMISSION_RATE}%</span>
+                <div className="mt-1.5 flex items-end gap-3 sm:gap-4 flex-wrap">
+                  <span className="font-display text-[4.25rem] sm:text-8xl font-bold leading-none tracking-tight">{COMMISSION_RATE}%</span>
                   <span className="pb-1 sm:pb-2 text-base sm:text-xl font-medium text-white/90 max-w-[16rem] leading-snug">on every sale, every time.</span>
                 </div>
-                <div className="mt-5 sm:mt-6 grid sm:grid-cols-2 gap-3">
+                <div className="mt-5 sm:mt-6 grid sm:grid-cols-2 gap-2.5 sm:gap-3">
                   <div className="hero-tile">
                     <div className="hero-icon">
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01" /></svg>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold">Bring businesses</p>
-                      <p className="text-sm text-white/70 mt-0.5">Get {COMMISSION_RATE}% of every sale from businesses that join through your link.</p>
+                      <p className="font-semibold text-[15px]">Bring businesses</p>
+                      <p className="text-[13px] sm:text-sm text-white/70 mt-0.5">Get {COMMISSION_RATE}% of every sale from businesses that join through your link.</p>
                     </div>
                   </div>
                   <div className="hero-tile">
@@ -498,8 +505,8 @@ export default function ConnectorDashboard() {
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold">Refer products</p>
-                      <p className="text-sm text-white/70 mt-0.5">Get {COMMISSION_RATE}% when a product you referred is bought.</p>
+                      <p className="font-semibold text-[15px]">Refer products</p>
+                      <p className="text-[13px] sm:text-sm text-white/70 mt-0.5">Get {COMMISSION_RATE}% when a product you referred is bought.</p>
                     </div>
                   </div>
                 </div>
@@ -508,14 +515,14 @@ export default function ConnectorDashboard() {
 
             <div className="card p-5 sm:p-6 flex flex-col">
               <h3 className="font-display font-semibold text-lg">Next payout</h3>
-              <div className="mt-4 flex items-end justify-between gap-2 flex-wrap">
+              <div className="mt-3 sm:mt-4 flex items-end justify-between gap-2 flex-wrap">
                 <span className="font-display text-3xl font-semibold tabular-nums">GH₵{earnings.toFixed(2)}</span>
                 <span className="text-sm t-mute mb-1">of GH₵{PAYOUT_THRESHOLD.toLocaleString()}</span>
               </div>
               <div className="track mt-4">
                 <div className="fill" style={{ width: `${payoutProgress}%` }} />
               </div>
-              <p className="text-sm t-mute mt-4">
+              <p className="text-sm t-mute mt-3 sm:mt-4">
                 {payoutRemaining > 0 ? (
                   <>
                     <span className="font-semibold t-ink">GH₵{payoutRemaining.toFixed(2)}</span> more to reach the minimum payout.
@@ -524,24 +531,16 @@ export default function ConnectorDashboard() {
                   'You’ve reached the minimum payout.'
                 )}
               </p>
-              <div className="mt-auto pt-5">
+              <div className="mt-auto pt-4 sm:pt-5">
                 <button onClick={() => goTo('earnings')} className="btn btn-teal-ghost w-full">View ledger</button>
               </div>
             </div>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
-            <StatCard title="Total earnings" value={`GH₵${earnings.toFixed(2)}`} subtitle={`${COMMISSION_RATE}% on seller sales`} icon="currency" tone="purple" />
-            <StatCard title="Sellers recruited" value={Math.round(totalReferrals)} subtitle={`${activeSellerCount} active`} icon="users" tone="teal" />
-            <StatCard title="This period" value={Math.round(referralsInRange)} subtitle={`Last ${timeRange}`} icon="chart" tone="purple" />
-            <StatCard title="Recent activity" value={(analytics?.recentActivity ?? []).length} subtitle="Signups and sales" icon="activity" tone="teal" />
-          </div>
-
-          {/* Chart + ledger */}
-          <div id="earnings" className="grid grid-cols-1 xl:grid-cols-5 gap-5 sm:gap-6 scroll-mt-24">
-            <div className="card xl:col-span-3 p-4 sm:p-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          {/* Wallet + chart (wallet first on phones so money is one scroll away) */}
+          <div id="earnings" className="flex flex-col xl:grid xl:grid-cols-5 gap-4 sm:gap-6 scroll-mt-20">
+            <div className="card order-2 xl:order-1 xl:col-span-3 p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div className="min-w-0">
                   <h3 className="font-display font-semibold text-lg">Referral overview</h3>
                   <p className="text-sm t-mute">
@@ -561,7 +560,7 @@ export default function ConnectorDashboard() {
               </div>
 
               <div
-                className="relative h-48 sm:h-64 w-full touch-pan-y"
+                className="relative h-44 sm:h-64 w-full touch-pan-y"
                 onPointerMove={handleChartMove}
                 onPointerDown={handleChartMove}
                 onPointerLeave={() => setHoverIdx(null)}
@@ -605,14 +604,18 @@ export default function ConnectorDashboard() {
                   <span>{maxCount}</span>
                   <span>0</span>
                 </div>
-                {!pts.length && <p className="absolute inset-0 flex items-center justify-center text-sm t-mute">No referrals in this period yet.</p>}
+                {!pts.length && <p className="absolute inset-0 flex items-center justify-center text-sm t-mute text-center px-6">No referrals in this period yet.</p>}
               </div>
             </div>
 
-            <div className="card xl:col-span-2 p-5 sm:p-6 flex flex-col">
-              <p className="text-sm t-mute">Available for withdrawal</p>
-              <h3 className="font-display mt-1 text-3xl font-semibold tracking-tight break-words">{money(availableBalance)}</h3>
-              <p className="mt-1 text-sm t-mute">Minimum {money(minimumWithdrawal)}</p>
+            <div className="card order-1 xl:order-2 xl:col-span-2 p-5 sm:p-6 flex flex-col">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm t-mute">Available for withdrawal</p>
+                  <h3 className="font-display mt-1 text-[2rem] sm:text-3xl font-semibold tracking-tight break-words leading-none">{money(availableBalance)}</h3>
+                </div>
+                <span className="chip-count shrink-0">Min {money(minimumWithdrawal)}</span>
+              </div>
 
               <div className="mt-4 grid grid-cols-3 gap-2">
                 <MiniStat label="Earned" value={money(ledgerSummary.totalEarned ?? 0)} tone="purple" />
@@ -643,11 +646,11 @@ export default function ConnectorDashboard() {
           </div>
 
           {/* Invite */}
-          <section id="invite" className="card p-5 sm:p-6 scroll-mt-24">
-            <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1fr_auto] lg:items-start">
+          <section id="invite" className="card p-5 sm:p-6 scroll-mt-20">
+            <div className="grid gap-4 sm:gap-6 lg:grid-cols-[1fr_auto] lg:items-start">
               <div>
                 <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight">Invite a seller</h3>
-                <p className="mt-2 text-sm t-mute max-w-2xl">Anyone who signs up with your link stays attributed to you, so you earn {COMMISSION_RATE}% on their sales.</p>
+                <p className="mt-1.5 text-sm t-mute max-w-2xl">Anyone who signs up with your link stays attributed to you, so you earn {COMMISSION_RATE}% on their sales.</p>
               </div>
               <div className="code-box">
                 <div className="min-w-0">
@@ -659,16 +662,16 @@ export default function ConnectorDashboard() {
             </div>
 
             {sellerInviteLink ? (
-              <div className="mt-5 space-y-3 sm:space-y-4">
+              <div className="mt-4 sm:mt-5 space-y-3 sm:space-y-4">
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input readOnly aria-label="Invite link" value={sellerInviteLink} className="field font-mono text-sm flex-1 min-w-0" />
                   <button onClick={handleCopyInviteLink} className={`${linkCopied ? 'btn-done' : 'btn-teal-ghost'} btn sm:w-auto w-full`}>
                     {linkCopied ? 'Copied' : 'Copy link'}
                   </button>
                 </div>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <a href={whatsappSellerLink} target="_blank" rel="noreferrer" className="btn btn-purple w-full sm:w-auto">Send on WhatsApp</a>
-                  <button type="button" onClick={shareSellerInvite} className="btn btn-teal w-full sm:w-auto">Share to another app</button>
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:flex gap-3">
+                  <a href={whatsappSellerLink} target="_blank" rel="noreferrer" className="btn btn-purple sm:w-auto">Send on WhatsApp</a>
+                  <button type="button" onClick={shareSellerInvite} className="btn btn-teal sm:w-auto">Share to another app</button>
                 </div>
               </div>
             ) : (
@@ -679,7 +682,7 @@ export default function ConnectorDashboard() {
           </section>
 
           {/* Merch */}
-          <section id="merch" className="merch rounded-3xl p-5 sm:p-8 scroll-mt-24" aria-label="Koombo merch rewards">
+          <section id="merch" className="merch rounded-3xl p-5 sm:p-8 scroll-mt-20" aria-label="Koombo merch rewards">
             <div className="relative grid gap-6 sm:gap-8 md:grid-cols-[minmax(0,320px)_1fr] items-center">
               <div>
                 <div className="shirt-stage">
@@ -705,7 +708,7 @@ export default function ConnectorDashboard() {
               </div>
 
               <div>
-                <h3 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight leading-tight text-white">Recruit {MERCH_GOAL} sellers, unlock the full Koombo gear set.</h3>
+                <h3 className="font-display text-[1.6rem] sm:text-4xl font-semibold tracking-tight leading-tight text-white">Recruit {MERCH_GOAL} sellers, unlock the full Koombo gear set.</h3>
                 <p className="text-white/70 mt-3 max-w-lg text-sm sm:text-base">Every seller who signs up with your link counts. Hit {MERCH_GOAL} and we’ll send you a tee, a cap and a mug, all free.</p>
 
                 <div className="flex flex-wrap gap-2 mt-4">
@@ -717,7 +720,7 @@ export default function ConnectorDashboard() {
                   ))}
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-5 sm:mt-6">
                   <div className="flex justify-between text-sm mb-2 text-white">
                     <span className="font-semibold tabular-nums">{Math.min(currentSellers, MERCH_GOAL)} / {MERCH_GOAL} sellers</span>
                     <span className="text-white/70">{isMerchUnlocked ? 'Unlocked' : `${MERCH_GOAL - currentSellers} to go`}</span>
@@ -729,7 +732,7 @@ export default function ConnectorDashboard() {
                   </div>
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-5 sm:mt-6">
                   {isMerchUnlocked ? (
                     <button className="btn btn-teal w-full sm:w-auto">
                       <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.4} d="M5 13l4 4L19 7" /></svg>
@@ -746,49 +749,78 @@ export default function ConnectorDashboard() {
           </section>
 
           {/* Recent referrals */}
-          <section id="referrals" className="card p-4 sm:p-6 scroll-mt-24">
-            <div className="flex items-center justify-between mb-4 sm:mb-5 gap-3">
+          <section id="referrals" className="card p-4 sm:p-6 scroll-mt-20">
+            <div className="flex items-center justify-between mb-3 sm:mb-5 gap-3">
               <h3 className="font-display font-semibold text-lg">Recent referrals</h3>
-              <span className="chip-count shrink-0">{analytics?.recentActivity?.length ?? 0} entries</span>
+              <span className="chip-count shrink-0">{activity.length} entries</span>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse sm:min-w-[560px]">
-                <thead>
-                  <tr className="border-b border-[var(--line)] text-sm t-mute">
-                    <th className="pb-3 font-medium">Seller or business</th>
-                    <th className="pb-3 font-medium text-right">Status</th>
-                    <th className="pb-3 font-medium text-right hidden sm:table-cell">Type</th>
-                    <th className="pb-3 font-medium text-right">Joined</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(analytics?.recentActivity ?? []).map((item, idx) => {
-                    const ok = ['active', 'approved', 'verified'].includes(String(item.status || '').toLowerCase());
-                    return (
-                      <tr key={item.id || `${item.name}-${idx}`} className="row">
-                        <td className="py-3 sm:py-4 pr-3 max-w-0 w-full sm:w-auto sm:max-w-none">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <span className="row-avatar">{(item.name || 'S').charAt(0).toUpperCase()}</span>
-                            <span className="font-medium truncate">{item.name || 'Seller'}</span>
-                          </div>
-                        </td>
-                        <td className="py-3 sm:py-4 text-right">
-                          <span className={`status ${ok ? 'ok' : ''}`}>
-                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                            {item.status || 'Pending'}
-                          </span>
-                        </td>
-                        <td className="py-3 sm:py-4 text-right t-mute hidden sm:table-cell">{item.type === 'seller_signup' ? 'Signup' : 'Referral'}</td>
-                        <td className="py-3 sm:py-4 pl-3 text-right t-mute text-sm whitespace-nowrap">{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—'}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              {!(analytics?.recentActivity ?? []).length && (
-                <p className="py-8 text-center text-sm t-mute">No referrals yet. Share your invite link to get your first seller.</p>
-              )}
-            </div>
+
+            {/* Phones: one compact row per referral, nothing to scroll sideways */}
+            {activity.length > 0 && (
+              <ul className="sm:hidden">
+                {activity.map((item, idx) => {
+                  const ok = ['active', 'approved', 'verified'].includes(String(item.status || '').toLowerCase());
+                  return (
+                    <li key={item.id || `${item.name}-${idx}`} className="m-row">
+                      <span className="row-avatar">{(item.name || 'S').charAt(0).toUpperCase()}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-[15px] truncate">{item.name || 'Seller'}</p>
+                        <p className="text-xs t-mute mt-0.5">
+                          {item.type === 'seller_signup' ? 'Signup' : 'Referral'} · {item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—'}
+                        </p>
+                      </div>
+                      <span className={`status shrink-0 ${ok ? 'ok' : ''}`}>
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {item.status || 'Pending'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {/* Tablet and desktop table */}
+            {activity.length > 0 && (
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[560px]">
+                  <thead>
+                    <tr className="border-b border-[var(--line)] text-sm t-mute">
+                      <th className="pb-3 font-medium">Seller or business</th>
+                      <th className="pb-3 font-medium text-right">Status</th>
+                      <th className="pb-3 font-medium text-right">Type</th>
+                      <th className="pb-3 font-medium text-right">Joined</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activity.map((item, idx) => {
+                      const ok = ['active', 'approved', 'verified'].includes(String(item.status || '').toLowerCase());
+                      return (
+                        <tr key={item.id || `${item.name}-${idx}`} className="row">
+                          <td className="py-4 pr-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="row-avatar">{(item.name || 'S').charAt(0).toUpperCase()}</span>
+                              <span className="font-medium truncate">{item.name || 'Seller'}</span>
+                            </div>
+                          </td>
+                          <td className="py-4 text-right">
+                            <span className={`status ${ok ? 'ok' : ''}`}>
+                              <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                              {item.status || 'Pending'}
+                            </span>
+                          </td>
+                          <td className="py-4 text-right t-mute">{item.type === 'seller_signup' ? 'Signup' : 'Referral'}</td>
+                          <td className="py-4 pl-3 text-right t-mute text-sm whitespace-nowrap">{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '—'}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {!activity.length && (
+              <p className="py-8 text-center text-sm t-mute">No referrals yet. Share your invite link to get your first seller.</p>
+            )}
           </section>
         </main>
       </div>
@@ -1069,8 +1101,8 @@ function KoomboMug({ locked }: { locked: boolean }) {
 function MiniStat({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
     <div className={`mini ${tone}`}>
-      <p className="text-xs t-mute">{label}</p>
-      <p className="mt-1 text-xs sm:text-sm font-semibold t-ink break-words">{value}</p>
+      <p className="text-[11px] sm:text-xs t-mute">{label}</p>
+      <p className="mt-0.5 text-[12px] sm:text-sm font-semibold t-ink tabular-nums break-words leading-snug">{value}</p>
     </div>
   );
 }
@@ -1083,17 +1115,15 @@ function StatCard({ title, value, subtitle, icon, tone }: { title: string; value
     activity: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M13 10V3L4 14h7v7l9-11h-7z" />,
   };
   return (
-    <div className="card stat p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium t-ink">{title}</p>
-          <p className="text-xs t-mute mt-0.5">{subtitle}</p>
-        </div>
+    <div className="card stat p-3.5 sm:p-5">
+      <div className="flex items-center gap-2.5">
         <div className={`stat-icon ${tone}`}>
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">{icons[icon]}</svg>
         </div>
+        <p className="text-[13px] sm:text-sm font-semibold t-ink leading-tight min-w-0">{title}</p>
       </div>
-      <h4 className="font-display text-xl sm:text-3xl font-semibold tracking-tight tabular-nums break-words">{value}</h4>
+      <h4 className="stat-val font-display font-semibold tracking-tight tabular-nums mt-3 sm:mt-4">{value}</h4>
+      <p className="text-xs t-mute mt-1 truncate">{subtitle}</p>
     </div>
   );
 }
@@ -1139,14 +1169,15 @@ function Styles() {
         overflow-x: clip;
         -webkit-text-size-adjust: 100%;
       }
+      .kd *, .kd *::before, .kd *::after { box-sizing: border-box; }
       .kd .font-display { font-family: 'Bricolage Grotesque', 'Figtree', system-ui, sans-serif; }
       .t-ink { color: var(--ink); }
       .t-mute { color: var(--ink-2); }
+      .main-pad { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
 
       @keyframes popIn { from { opacity: 0; transform: scale(.94) translateY(-6px); } to { opacity: 1; transform: none; } }
       @keyframes swapIn { from { opacity: 0; transform: translateY(12px) scale(.92); } to { opacity: 1; transform: none; } }
       @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
-      @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(15,127,150,.5); } 100% { box-shadow: 0 0 0 8px rgba(15,127,150,0); } }
       @keyframes drawLine { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -1157,7 +1188,6 @@ function Styles() {
       .pop-in { animation: popIn .4s cubic-bezier(.16,1,.3,1) both; }
       .swap { animation: swapIn .5s cubic-bezier(.34,1.4,.64,1) both; }
       .toast { background: var(--teal-d); color: #fff; box-shadow: 0 16px 40px -12px rgba(10,92,110,.55); }
-      .ping-dot { animation: ping 2s infinite; }
       html { scroll-behavior: smooth; }
 
       /* Sidebar + mobile drawer */
@@ -1193,22 +1223,27 @@ function Styles() {
       @media (min-width: 1024px) { .side { transform: none; visibility: visible; } }
 
       /* Top bar */
-      .topbar { background: rgba(244,249,250,.85); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+      .topbar { background: rgba(244,249,250,.88); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
       .icon-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; color: var(--ink); background: #fff; border: 1px solid var(--line); transition: background .2s, border-color .2s, color .2s; flex-shrink: 0; }
       .icon-btn:hover { background: var(--teal-soft); border-color: var(--teal); color: var(--teal-d); }
-      .avatar { width: 40px; height: 40px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--pu), var(--teal)); flex-shrink: 0; }
+      .avatar { width: 38px; height: 38px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--pu), var(--teal)); flex-shrink: 0; }
 
       /* Cards */
-      .card { background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 1px 2px rgba(11,58,74,.04), 0 12px 28px -20px rgba(11,58,74,.25); }
-      .stat-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 1px 2px rgba(11,58,74,.04), 0 10px 24px -20px rgba(11,58,74,.28); min-width: 0; }
+      .stat { position: relative; overflow: hidden; }
+      .stat::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--pu); }
+      .stat:nth-child(even)::before { background: var(--teal); }
+      .stat-val { font-size: clamp(1.15rem, 5.4vw, 1.9rem); line-height: 1.1; overflow-wrap: anywhere; }
+      .stat-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+      .stat-icon svg { width: 18px; height: 18px; }
       .stat-icon.purple { background: var(--pu-soft); color: var(--pu); }
       .stat-icon.teal { background: var(--teal-soft); color: var(--teal); }
-      .mini { border-radius: 14px; padding: .6rem .7rem; min-width: 0; }
+      .mini { border-radius: 12px; padding: .55rem .6rem; min-width: 0; }
       .mini.purple { background: var(--pu-soft); }
       .mini.teal { background: var(--teal-soft); }
 
       /* Buttons */
-      .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem 1.25rem; border-radius: 12px; font-size: .9rem; font-weight: 600; cursor: pointer; text-align: center; transition: transform .2s, background .2s, box-shadow .2s, border-color .2s; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .75rem 1.25rem; min-height: 46px; border-radius: 12px; font-size: .9rem; font-weight: 600; cursor: pointer; text-align: center; transition: transform .2s, background .2s, box-shadow .2s, border-color .2s; }
       .btn:active { transform: scale(.97); }
       .btn:disabled { cursor: not-allowed; background: #CBDDE3; color: #fff; box-shadow: none; }
       .btn-purple { background: var(--pu); color: #fff; box-shadow: 0 8px 20px -10px rgba(84,32,168,.8); }
@@ -1228,13 +1263,13 @@ function Styles() {
       /* Hero */
       .hero { position: relative; overflow: hidden; color: #fff; background: linear-gradient(135deg, #5420A8 0%, #35106F 100%); box-shadow: 0 24px 50px -28px rgba(53,16,111,.7); }
       .hero-orb { position: absolute; right: -90px; top: -90px; width: 320px; height: 320px; border-radius: 9999px; background: radial-gradient(circle, rgba(20,160,184,.65), rgba(20,160,184,0) 68%); pointer-events: none; }
-      .hero-tile { display: flex; gap: .9rem; padding: 1rem; border-radius: 18px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); }
-      .hero-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--teal); color: #fff; }
+      .hero-tile { display: flex; gap: .8rem; padding: .9rem; border-radius: 16px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); }
+      .hero-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--teal); color: #fff; }
 
       /* Segmented control */
       .seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--teal-soft); border-radius: 12px; padding: 4px; }
       .seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); background: var(--pu); border-radius: 9px; transition: transform .4s cubic-bezier(.34,1.4,.64,1); }
-      .seg-btn { position: relative; z-index: 1; padding: .45rem 1rem; font-size: .8rem; font-weight: 700; color: var(--ink-2); transition: color .25s; }
+      .seg-btn { position: relative; z-index: 1; padding: .5rem 1rem; font-size: .8rem; font-weight: 700; color: var(--ink-2); transition: color .25s; }
       .seg-btn.on { color: #fff; }
 
       /* Chart */
@@ -1261,37 +1296,46 @@ function Styles() {
       .thumb-art { display: block; width: 48px; height: 48px; }
       .thumb .shirt-svg { animation: none; filter: none; }
       .inc-chip { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .75rem; border-radius: 9999px; font-size: .8rem; font-weight: 600; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #D7F1F6; }
-      .steps { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+      .steps { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
       .steps span { height: 14px; border-radius: 6px; background: rgba(255,255,255,.16); transition: background .5s, transform .5s cubic-bezier(.34,1.56,.64,1); }
       .steps span.on { background: #5EC4D6; transform: scaleY(1.25); }
 
-      /* Table */
+      /* Table + mobile list */
       .row { border-bottom: 1px solid #EDF4F6; transition: background .2s; }
       .row:hover { background: var(--teal-soft); }
-      .row-avatar { width: 32px; height: 32px; border-radius: 9999px; background: var(--pu-soft); color: var(--pu); display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; flex-shrink: 0; }
-      .status { display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px; padding: .25rem .7rem; font-size: .75rem; font-weight: 600; background: var(--pu-soft); color: var(--pu); }
+      .m-row { display: flex; align-items: center; gap: .75rem; padding: .8rem 0; border-bottom: 1px solid #EDF4F6; }
+      .m-row:last-child { border-bottom: 0; padding-bottom: .2rem; }
+      .row-avatar { width: 36px; height: 36px; border-radius: 9999px; background: var(--pu-soft); color: var(--pu); display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; flex-shrink: 0; }
+      .status { display: inline-flex; align-items: center; gap: .4rem; border-radius: 9999px; padding: .25rem .7rem; font-size: .75rem; font-weight: 600; background: var(--pu-soft); color: var(--pu); text-transform: capitalize; }
       .status.ok { background: var(--teal-soft); color: var(--teal-d); }
-      .chip-count { font-size: .8rem; font-weight: 600; padding: .25rem .7rem; border-radius: 9999px; background: var(--teal-soft); color: var(--teal-d); }
+      .chip-count { font-size: .8rem; font-weight: 600; padding: .25rem .7rem; border-radius: 9999px; background: var(--teal-soft); color: var(--teal-d); white-space: nowrap; }
 
       .skeleton { background: linear-gradient(110deg, #E4F4F7 8%, #F3EDFC 18%, #E4F4F7 33%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 20px; }
 
       /* Phones */
       @media (max-width: 639px) {
-        .topbar .icon-btn { width: 44px; height: 44px; }
+        .icon-btn { width: 42px; height: 42px; }
         .avatar { width: 36px; height: 36px; font-size: .9rem; }
         .card { border-radius: 18px; }
         .hero-orb { width: 200px; height: 200px; right: -70px; top: -70px; }
-        .hero-tile { padding: .85rem; gap: .75rem; }
-        .stat-icon { width: 34px; height: 34px; border-radius: 10px; }
-        .stat-icon svg { width: 18px; height: 18px; }
+        .hero-tile { padding: .8rem; gap: .7rem; }
+        .hero-icon { width: 36px; height: 36px; border-radius: 10px; }
         .code-box { flex-wrap: wrap; }
         .code-box .btn { width: 100%; }
-        .shirt-stage { max-width: 240px; }
+        .shirt-stage { max-width: 230px; }
         .thumbs { max-width: 260px; }
         .merch { border-radius: 22px; }
-        .btn { padding: .8rem 1rem; }
-        .seg-btn { padding: .5rem .8rem; }
-        .mini { padding: .5rem .55rem; }
+        .btn { padding: .7rem 1rem; }
+        .seg-btn { padding: .55rem .8rem; }
+      }
+
+      @media (min-width: 640px) {
+        .stat-icon { width: 40px; height: 40px; border-radius: 12px; }
+        .stat-icon svg { width: 20px; height: 20px; }
+        .mini { padding: .6rem .7rem; }
+        .row-avatar { width: 32px; height: 32px; font-size: .75rem; }
+        .hero-tile { padding: 1rem; gap: .9rem; }
+        .hero-icon { width: 42px; height: 42px; }
       }
 
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } html { scroll-behavior: auto; } }

@@ -1100,11 +1100,11 @@ export default function KoomboStart() {
         /* Heading: size is set once on the h2; every word span inherits it.
            Letter-spacing is applied per word in em, so it scales with the glyphs
            instead of being inherited from the h2 as a fixed pixel value. */
-        #koombo-start .kb-h{font-size:clamp(27px,8.4vw,48px)!important;line-height:1.06!important;letter-spacing:normal!important}
+        #koombo-start .kb-h{font-size:clamp(24px,7.2vw,38px)!important;line-height:1.16!important;letter-spacing:normal!important}
         @media (min-width:768px){
-          #koombo-start .kb-h{font-size:clamp(40px,5.2vw,64px)!important;line-height:1.04!important}
+          #koombo-start .kb-h{font-size:clamp(34px,4.4vw,54px)!important;line-height:1.12!important}
         }
-        #koombo-start .kb-h span{font-size:inherit!important;line-height:inherit!important;letter-spacing:-0.03em!important}
+        #koombo-start .kb-h span{font-size:inherit!important;line-height:inherit!important;letter-spacing:-0.02em!important}
 
         @keyframes kb-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.9);opacity:0}}
         @keyframes kb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
@@ -1159,13 +1159,13 @@ export default function KoomboStart() {
 
           <h2
             aria-label="Shop from a live feed of real products, not photos that lie."
-            className="kb-h mt-5 max-w-3xl text-balance font-extrabold text-[#111] md:max-w-5xl"
+            className="kb-h mt-6 max-w-3xl text-balance font-semibold text-[#111] sm:mt-8 md:mt-9 md:max-w-5xl"
             style={{ fontFamily: FONT }}
           >
             <SplitHeading segments={HEAD} run={head.inView || reduce} />
           </h2>
 
-          <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+          <div className="mt-7 flex flex-col gap-6 md:mt-8 md:flex-row md:items-end md:justify-between md:gap-10">
             <p
               style={{ transitionDelay: '700ms' }}
               className={`max-w-xl text-[15px] font-medium leading-relaxed text-[#111]/80 transition-all duration-1000 ease-[cubic-bezier(.16,1,.3,1)] sm:text-lg ${

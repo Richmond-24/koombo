@@ -49,6 +49,7 @@ export default function ConnectorSignInPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
+        credentials: 'include',
       });
       const data: AuthResponse | null = await response.json().catch(() => null);
       if (!response.ok) throw new Error(data?.error || data?.message || `Sign-in failed (${response.status})`);

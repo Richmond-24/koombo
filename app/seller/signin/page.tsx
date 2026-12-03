@@ -69,7 +69,7 @@ export default function SellerSignInPage() {
     setError('');
     try {
       const response = await fetch(`${API_BASE}/api/sellers/auth/google`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ credential }),
       });
       const data = await response.json().catch(() => null);
       if (response.status === 404) throw new Error('Google seller sign-in is unavailable right now. Please use email and password.');
@@ -99,7 +99,7 @@ export default function SellerSignInPage() {
     setError('');
     try {
       const response = await fetch(`${API_BASE}/api/sellers/auth/login`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: submittedEmail, password }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ email: submittedEmail, password }),
       });
       const data = await response.json().catch(() => null);
       if (!response.ok) {

@@ -91,7 +91,7 @@ export default function AuthModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4"
+      className="fixed inset-0 z-100 flex items-end justify-center sm:items-center sm:p-4"
       role="presentation"
     >
       <style>{`
@@ -119,7 +119,7 @@ export default function AuthModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="ka-modal relative flex max-h-[94dvh] w-full max-w-[440px] flex-col overflow-y-auto rounded-t-[24px] bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-[0_24px_80px_-20px_rgba(0,0,0,.45)] sm:max-h-[calc(100dvh-2rem)] sm:rounded-[20px]"
+        className="ka-modal relative flex max-h-[94dvh] w-full max-w-110 flex-col overflow-y-auto rounded-t-3xl bg-white px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 shadow-[0_24px_80px_-20px_rgba(0,0,0,.45)] sm:max-h-[calc(100dvh-2rem)] sm:rounded-[20px]"
       >
         {/* top row */}
         <div className="flex items-center justify-between">

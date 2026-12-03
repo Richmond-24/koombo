@@ -59,8 +59,9 @@ function loadGsi(): Promise<void> {
 export function decodeGoogleCredential(credential: string): { email: string; name: string; picture?: string; emailVerified: boolean } | null {
   try {
     const payload = credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const paddedPayload = payload.padEnd(payload.length + ((4 - (payload.length % 4)) % 4), "=");
     const json = decodeURIComponent(
-      atob(payload).split("").map((c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0")).join("")
+      atob(paddedPayload).split("").map((c) => "%" + c.charCodeAt(0).toString(16).padStart(2, "0")).join("")
     );
     const p = JSON.parse(json);
     return { email: String(p.email || ""), name: String(p.name || ""), picture: p.picture, emailVerified: !!p.email_verified };
@@ -127,5 +128,5 @@ export default function GoogleButton({
   if (failure) {
     return <p role="status" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{failure} You can use email and password instead.</p>;
   }
-  return <div ref={holder} aria-busy={disabled} className={`flex min-h-[44px] w-full justify-center ${disabled ? "pointer-events-none opacity-50" : ""}`} />;
+  return <div ref={holder} aria-busy={disabled} className={`flex min-h-11 w-full justify-center ${disabled ? "pointer-events-none opacity-50" : ""}`} />;
 }

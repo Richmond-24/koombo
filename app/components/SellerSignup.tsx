@@ -2059,10 +2059,6 @@ function StepItem({
         <p className="mt-2 text-base sm:text-lg leading-relaxed text-[#58606F]">
           {body}
         </p>
-
-        <div className="mt-3 sm:mt-4 rounded-2xl border border-[#E2E6EC] bg-[#F7F9FB] px-4 py-3 text-base leading-relaxed text-[#12161C
-          {example}
-        </div>
       </div>
     </div>
   );

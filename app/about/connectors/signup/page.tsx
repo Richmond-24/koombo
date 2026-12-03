@@ -23,7 +23,7 @@ export default function ConnectorSignUpPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-[100svh] items-center justify-center bg-[#E8DEFF] px-4 py-12 text-[#2B1650]">
+        <main className="flex min-h-svh items-center justify-center bg-[#E8DEFF] px-4 py-12 text-[#2B1650]">
           <div className="text-sm font-semibold">Loading…</div>
         </main>
       }
@@ -107,6 +107,7 @@ function ConnectorSignUpForm() {
       const response = await fetch(`${getApiBaseUrl()}/api/connectors/auth/google`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ idToken }),
       });
       const data: AuthResponse | null = await response.json().catch(() => null);
@@ -131,12 +132,12 @@ function ConnectorSignUpForm() {
 
   return (
     <div
-      className="min-h-[100svh] overflow-x-hidden bg-[#E8DEFF] text-[#2B1650]"
+      className="min-h-svh overflow-x-hidden bg-[#E8DEFF] text-[#2B1650]"
       style={{ fontFamily: "'Lufga', 'DM Sans', 'Inter', system-ui, sans-serif" }}
     >
       <SiteHeader ctaLabel="Become a Vendor" demoHref="/watch-demo" />
 
-      <main className="relative flex min-h-[100svh] flex-col overflow-hidden pt-[120px] lg:block">
+      <main className="relative flex min-h-svh flex-col overflow-hidden pt-30 lg:block">
         {/* PHOTO: straight banner on mobile, slanted right edge on desktop only */}
         <div className="relative h-44 w-full shrink-0 min-[400px]:h-52 sm:h-72 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[58%] lg:[clip-path:polygon(0_0,100%_0,89%_100%,0_100%)]">
           <img
@@ -144,7 +145,7 @@ function ConnectorSignUpForm() {
             alt="A connector checking her referral earnings on her phone"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#170D29]/40 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-linear-to-t from-[#170D29]/40 via-transparent to-transparent" />
         </div>
 
         {/* FORM PANEL */}
@@ -167,7 +168,7 @@ function ConnectorSignUpForm() {
                 className={[
                   'flex w-full min-w-0 justify-center lg:justify-start',
                   '[&>div]:w-full [&>div]:max-w-full [&>div]:justify-center lg:[&>div]:w-auto',
-                  '[&_iframe]:!max-w-full',
+                  '[&_iframe]:max-w-full!',
                   loading ? 'pointer-events-none opacity-60' : '',
                 ].join(' ')}
               >
@@ -257,7 +258,7 @@ function ConnectorSignUpForm() {
                   aria-invalid={passwordsMismatch}
                   aria-describedby={passwordsMismatch ? 'confirm-password-error' : undefined}
                   className={`${input} ${
-                    passwordsMismatch ? '!border-red-400 focus:!border-red-500 focus:!ring-red-500/15' : ''
+                    passwordsMismatch ? 'border-red-400! focus:border-red-500! focus:ring-red-500/15!' : ''
                   }`}
                 />
                 {passwordsMismatch && (
@@ -278,7 +279,7 @@ function ConnectorSignUpForm() {
               </label>
 
               {referredByCode && (
-                <div className="break-words rounded-xl border border-[#C4B5FD] bg-white/70 px-3 py-2 text-xs font-medium text-[#4C1D95]">
+                <div className="wrap-break-word rounded-xl border border-[#C4B5FD] bg-white/70 px-3 py-2 text-xs font-medium text-[#4C1D95]">
                   Referral code detected: <span className="font-bold">{referredByCode}</span>
                 </div>
               )}

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Home, Info, LogIn, LogOut, Menu, Phone, Store, User, UserPlus, Users, X } from 'lucide-react';
 import { AUTH_COMPLETED_KEY, openAuthPopup } from '../../lib/auth-popup';
 
@@ -27,6 +28,7 @@ export default function SiteHeader({
   signupHref?: string;
 }) {
   const pathname = usePathname();
+  const [headerHost, setHeaderHost] = useState<HTMLElement | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
@@ -54,6 +56,7 @@ export default function SiteHeader({
   const isSignedIn = () => hydrated && signedIn;
 
   useEffect(() => {
+    setHeaderHost(document.body);
     refreshProfile();
     setHydrated(true);
     window.addEventListener('storage', refreshProfile);
@@ -119,14 +122,13 @@ export default function SiteHeader({
     window.location.assign('/');
   };
 
-  return (
-    <>
-      <div className="fixed inset-x-0 top-0 z-[100]">
+  const fixedHeader = (
+<div className="fixed inset-x-0 top-0 z-100">
       {/* MAIN HEADER */}
-      <header className="relative z-[100]">
-        <div className="w-full rounded-b-2xl border-x-0 sm:border-x border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xl shadow-sm sm:mx-auto sm:max-w-[1400px] sm:rounded-b-2xl">
+      <header className="relative z-100">
+        <div className="w-full rounded-b-2xl border-x-0 sm:border-x border-b border-[#E5E7EB] bg-white/95 backdrop-blur-xl shadow-sm sm:mx-auto sm:max-w-350 sm:rounded-b-2xl">
           {/* Mobile: h-16 | Desktop: h-18 */}
-          <div className="flex items-center justify-between h-[72px] sm:h-20 px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-18 sm:h-20 px-4 sm:px-6 lg:px-8">
             {/* LEFT: Brand logo lockup (icon + Lufga wordmark as ONE logo) */}
             <Link
               href="/"
@@ -232,7 +234,7 @@ export default function SiteHeader({
                   <div
                     role="menu"
                     aria-label="Account"
-                    className={`absolute right-0 top-full z-[130] w-64 pt-2 transition-all duration-200 ${
+                    className={`absolute right-0 top-full z-130 w-64 pt-2 transition-all duration-200 ${
                       isProfileOpen
                         ? 'pointer-events-auto translate-y-0 opacity-100'
                         : 'pointer-events-none -translate-y-1 opacity-0'
@@ -312,13 +314,18 @@ export default function SiteHeader({
         </div>
       </header>
       </div>
-      <div aria-hidden="true" className="h-[72px] sm:h-20" />
+  );
+
+  return (
+    <>
+      {headerHost ? createPortal(fixedHeader, headerHost) : fixedHeader}
+      <div aria-hidden="true" className="h-18 sm:h-20" />
 
       {/* MOBILE SLIDE-OUT MENU DRAWER - Full width */}
       {isMenuOpen && (
         <>
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-[110] lg:hidden animate-fadeIn" onClick={() => setIsMenuOpen(false)} />
-          <div className="fixed top-0 left-0 bottom-0 w-full bg-white z-[120] lg:hidden shadow-2xl animate-slideIn overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-110 lg:hidden animate-fadeIn" onClick={() => setIsMenuOpen(false)} />
+          <div className="fixed top-0 left-0 bottom-0 w-full bg-white z-120 lg:hidden shadow-2xl animate-slideIn overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
             <div className="p-5 flex flex-col h-full">
               {/* Drawer Header: same logo lockup as the main header */}
               <div className="flex items-center justify-between mb-6">

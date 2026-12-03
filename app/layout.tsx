@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Outfit } from 'next/font/google'
 import ShuriChatButton from './components/ShuriChatButton'
 import ScrollReveal from './components/ScrollReveal'
 import { CookieConsentProvider } from './components/cookies/CookieConsentProvider'
@@ -7,6 +8,13 @@ import CookiePreferencesModal from './components/cookies/CookiePreferencesModal'
 import AuthPopupProvider from './components/AuthPopupProvider'
 import { defaultDescription, defaultKeywords, siteName, siteUrl } from '../lib/site'
 import './globals.css'
+
+const featuredFont = Outfit({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  display: 'swap',
+  variable: '--font-featured',
+})
 
 const seoTitle = 'Koombo — AI-Powered Social Commerce'
 
@@ -183,7 +191,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" className={featuredFont.variable}>
       <body className="antialiased">
         <script
           type="application/ld+json"
