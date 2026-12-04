@@ -797,25 +797,31 @@ export default function KoomboConnector({
         {/* ------------------------------ HERO ------------------------------ */}
         <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-8">
           <div className="min-w-0 text-left">
-            <p
-              className="kc-rise inline-flex max-w-full items-center gap-2.5 rounded-full border-2 border-[#C4B5FD] bg-white py-2.5 pl-2.5 pr-5 text-[1rem] font-extrabold leading-tight tracking-[-0.02em] text-[#5B21B6] shadow-[0_16px_34px_-16px_rgba(91,33,182,0.55)] min-[400px]:text-[1.15rem] sm:min-h-[7rem] sm:gap-5 sm:py-6 sm:pl-6 sm:pr-12 sm:text-[2.5rem] sm:leading-[1.12] sm:tracking-[-0.03em]"
+            {/* header badge */}
+            <div
+              className="kc-rise inline-flex max-w-full items-center gap-2 rounded-[22px] sm:rounded-full border border-[#DDD6FE] bg-white p-[3px] pr-3 shadow-[0_10px_24px_-14px_rgba(91,33,182,0.5)] min-[400px]:gap-2.5 min-[400px]:pr-3.5 sm:gap-3 sm:p-1.5 sm:pr-5"
               style={{ animationDelay: '.05s' }}
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#5B21B6] text-white sm:h-16 sm:w-16">
-                <IconCoin className="h-5 w-5 sm:h-9 sm:w-9" />
+              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#5B21B6] px-2.5 py-1 text-[11px] font-semibold leading-none text-white min-[400px]:text-[12px] sm:gap-1.5 sm:px-3.5 sm:py-2 sm:text-[13px]">
+                <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70" />
+                  <span className="relative inline-flex h-full w-full rounded-full bg-white" />
+                </span>
+                New
               </span>
-              Introducing Koombo Connectors
-            </p>
 
-            <h1 className="mt-6 text-[clamp(1.85rem,8.4vw,2.6rem)] font-extrabold leading-[1.06] tracking-[-0.045em] text-[#18181B] sm:mt-6 sm:text-[clamp(2.6rem,4.6vw,4rem)]">
+              <span className="min-w-0 whitespace-normal py-0.5 text-[clamp(11px,3.4vw,13px)] font-extrabold leading-[1.25] tracking-[-0.015em] text-[#18181B] [overflow-wrap:anywhere] sm:py-0 sm:text-[15px]">
+                Introducing <span className="font-black text-[#5B21B6]">Koombo Connectors</span>
+              </span>
+            </div>
+
+            <h1 className="mt-5 break-words text-[clamp(1.5rem,7.4vw,2.4rem)] font-extrabold leading-[1.1] tracking-[-0.04em] text-[#18181B] sm:mt-6 sm:text-[clamp(2.6rem,4.6vw,4rem)] sm:leading-[1.06] sm:tracking-[-0.045em]">
               <span className="block overflow-hidden pb-[0.1em]">
                 <span className="kc-line block" style={{ animationDelay: '.15s' }}>
-                  Share your link.
                 </span>
               </span>
               <span className="block overflow-hidden pb-[0.1em]">
                 <span className="kc-line block text-[#5B21B6]" style={{ animationDelay: '.27s' }}>
-                  Earn on every sale.
                 </span>
               </span>
             </h1>

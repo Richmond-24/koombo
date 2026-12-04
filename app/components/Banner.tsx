@@ -150,14 +150,6 @@ function CheckIcon({ className = 'h-4 w-4' }: IconProps) {
   );
 }
 
-function CrossIcon({ className = 'h-4 w-4' }: IconProps) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className={className}>
-      <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function SparkIcon({ className = 'h-4 w-4' }: IconProps) {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -210,17 +202,6 @@ function IconConnectors({ className = '' }: IconProps) {
       <rect x="28" y="30" width="32" height="17" rx="8.5" fill="none" stroke="#0F766E" strokeWidth="6" transform="rotate(-35 44 38)" />
       <circle cx="50" cy="13" r="9" fill="#FBBF24" />
       <circle cx="50" cy="13" r="5" fill="none" stroke="#B45309" strokeWidth="2" />
-    </svg>
-  );
-}
-
-function IconOther({ className = '' }: IconProps) {
-  return (
-    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-      <rect x="8" y="14" width="38" height="34" rx="5" fill="#93B8F5" transform="rotate(-9 27 31)" />
-      <rect x="16" y="14" width="40" height="36" rx="5" fill="#1D4ED8" />
-      <circle cx="29" cy="26" r="4.5" fill="#DBEAFE" />
-      <path d="M16 50v-7l13-12 9 9 6-5 12 12v3z" fill="#93C5FD" />
     </svg>
   );
 }
@@ -352,12 +333,6 @@ const HARD_BTN =
 /* Demos                                                               */
 /* ------------------------------------------------------------------ */
 
-const STATIC_POINTS = [
-  'Photos can be edited, or taken from another store',
-  'You cannot check the size or condition',
-  'You wait for a reply to a simple question',
-];
-
 const LIVE_POINTS = [
   'See the real item, moving, in the seller’s hands',
   'Ask a question and get the answer on screen',
@@ -366,7 +341,7 @@ const LIVE_POINTS = [
 
 const CONNECTOR_POINTS = ['No inventory', 'No upfront costs', 'Paid every week'];
 
-function PointList({ items, kind, show }: { items: string[]; kind: 'bad' | 'good'; show: boolean }) {
+function PointList({ items, show }: { items: string[]; show: boolean }) {
   return (
     <ul className="mt-5 space-y-3">
       {items.map((t, i) => (
@@ -377,12 +352,8 @@ function PointList({ items, kind, show }: { items: string[]; kind: 'bad' | 'good
             show ? 'translate-x-0 opacity-100' : '-translate-x-5 opacity-0'
           }`}
         >
-          <span
-            className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-[#111] bg-white ${
-              kind === 'good' ? 'text-[#0B7285]' : 'text-[#111]/60'
-            }`}
-          >
-            {kind === 'good' ? <CheckIcon className="h-3 w-3" /> : <CrossIcon className="h-3 w-3" />}
+          <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-[#111] bg-white text-[#0B7285]">
+            <CheckIcon className="h-3 w-3" />
           </span>
           <span className="min-w-0">{t}</span>
         </li>
@@ -395,19 +366,6 @@ function DemoFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="overflow-hidden rounded-[24px] border-[3px] border-[#111] bg-white shadow-[6px_6px_0_#111]">
       {children}
-    </div>
-  );
-}
-
-function StaticCard() {
-  return (
-    <div className="relative grid aspect-[4/5] min-h-[340px] grid-cols-2 grid-rows-2 gap-1.5 bg-white p-1.5">
-      {[0, 1, 2, 3].map((i) => (
-        <img key={i} src="/j.jpg" alt="" loading="eager" fetchPriority="high" className="h-full w-full rounded-xl object-cover grayscale" />
-      ))}
-      <span className="kb-wiggle absolute left-1/2 top-1/2 w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-xl border-[3px] border-[#111] bg-white px-4 py-2 text-center text-sm font-extrabold leading-snug text-[#111] shadow-[3px_3px_0_#111]">
-        Is this the real item?
-      </span>
     </div>
   );
 }
@@ -704,7 +662,7 @@ function ConnectorDemo({ run, reduce }: { run: boolean; reduce: boolean }) {
 /* Panels                                                              */
 /* ------------------------------------------------------------------ */
 
-type Kind = 'buyers' | 'sellers' | 'connectors' | 'other';
+type Kind = 'buyers' | 'sellers' | 'connectors';
 
 type PanelData = {
   kind: Kind;
@@ -751,17 +709,6 @@ const PANELS: PanelData[] = [
     bg: '#CDEFE0',
     strip: '#5FB791',
     Icon: IconConnectors,
-  },
-  {
-    kind: 'other',
-    tag: 'Other stores',
-    headline: 'Still photos you have to trust.',
-    text: 'Elsewhere you scroll past edited pictures and hope the item shows up the way it looked.',
-    cta: 'See the difference',
-    href: WEB_APP_URL,
-    bg: '#9CC8FF',
-    strip: '#2F6FBF',
-    Icon: IconOther,
   },
 ];
 
@@ -854,7 +801,7 @@ function PanelContent({ p, show, run, reduce }: { p: PanelData; show: boolean; r
       <ContentGrid
         left={
           <PanelText p={p}>
-            <PointList items={LIVE_POINTS} kind="good" show={show} />
+            <PointList items={LIVE_POINTS} show={show} />
           </PanelText>
         }
         demo={
@@ -871,7 +818,7 @@ function PanelContent({ p, show, run, reduce }: { p: PanelData; show: boolean; r
       <ContentGrid
         left={
           <PanelText p={p}>
-            <PointList items={CONNECTOR_POINTS} kind="good" show={show} />
+            <PointList items={CONNECTOR_POINTS} show={show} />
           </PanelText>
         }
         demo={
@@ -883,20 +830,7 @@ function PanelContent({ p, show, run, reduce }: { p: PanelData; show: boolean; r
     );
   }
 
-  return (
-    <ContentGrid
-      left={
-        <PanelText p={p}>
-          <PointList items={STATIC_POINTS} kind="bad" show={show} />
-        </PanelText>
-      }
-      demo={
-        <DemoFrame>
-          <StaticCard />
-        </DemoFrame>
-      }
-    />
-  );
+  return null;
 }
 
 function Panel({
@@ -1112,7 +1046,6 @@ export default function KoomboStart() {
         @keyframes kb-dot{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
         @keyframes kb-scan{0%{top:0}100%{top:calc(100% - 3px)}}
         @keyframes kb-spin{to{rotate:360deg}}
-        @keyframes kb-wiggle{0%,78%,100%{rotate:-6deg}84%{rotate:-1deg}90%{rotate:-9deg}95%{rotate:-4deg}}
         @keyframes kb-nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
         @keyframes kb-row{from{opacity:0;max-height:0;transform:scale(.96)}to{opacity:1;max-height:96px;transform:none}}
         @keyframes ks-prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -1123,7 +1056,6 @@ export default function KoomboStart() {
         .kb-dot{animation:kb-dot 1s ease-in-out infinite}
         .kb-scan{animation:kb-scan 1.1s ease-in-out infinite alternate}
         .kb-spin{animation:kb-spin 2.4s linear infinite}
-        .kb-wiggle{rotate:-6deg;animation:kb-wiggle 5s ease-in-out infinite}
         .kb-nudge{animation:kb-nudge 1s ease-in-out infinite}
         .kb-row{animation:kb-row .6s cubic-bezier(.16,1,.3,1) both}
         .ks-prog{animation:ks-prog ${AUTO_MS}ms linear forwards}
@@ -1148,18 +1080,21 @@ export default function KoomboStart() {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
         {/* ---------- HEADER ---------- */}
         <div ref={head.ref} className="max-w-5xl">
-          <span
-            className={`inline-flex max-w-full items-center gap-2 rounded-full border-[3px] border-[#111] bg-[#E4DAFB] px-3.5 py-1.5 text-xs font-extrabold text-[#111] transition-all duration-700 sm:px-4 sm:text-sm ease-[cubic-bezier(.16,1,.3,1)] ${
-              head.inView ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
-            }`}
-          >
-            <SparkIcon className="h-3.5 w-3.5 text-[#5B21B6]" />
-            Agentic social commerce
-          </span>
+          {/* Badge sits in its own block row so it can never collide with the heading below */}
+          <div className="block">
+            <span
+              className={`inline-flex max-w-full items-center gap-2 rounded-full border-[3px] border-[#111] bg-[#E4DAFB] px-3.5 py-1.5 text-xs font-extrabold text-[#111] transition-all duration-700 sm:px-4 sm:text-sm ease-[cubic-bezier(.16,1,.3,1)] ${
+                head.inView ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
+              }`}
+            >
+              <SparkIcon className="h-3.5 w-3.5 text-[#5B21B6]" />
+              Agentic social commerce
+            </span>
+          </div>
 
           <h2
             aria-label="Shop from a live feed of real products, not photos that lie."
-            className="kb-h mt-6 max-w-3xl text-balance font-semibold text-[#111] sm:mt-8 md:mt-9 md:max-w-5xl"
+            className="kb-h mt-14 max-w-3xl text-balance font-semibold text-[#111] sm:mt-16 md:mt-20 md:max-w-5xl"
             style={{ fontFamily: FONT }}
           >
             <SplitHeading segments={HEAD} run={head.inView || reduce} />
@@ -1192,47 +1127,47 @@ export default function KoomboStart() {
         {/* ---------- TABS ---------- */}
         <Reveal className="mt-10 sm:mt-14">
           <div ref={sec.ref} style={trackStyle}>
-          <div className={scrollMode ? 'sticky top-6' : undefined}>
-            <div role="tablist" aria-label="Koombo for everyone" className="hidden flex-wrap gap-2.5 md:flex">
-              {PANELS.map((p, i) => {
-                const on = i === active;
-                return (
-                  <button
-                    key={p.kind}
-                    type="button"
-                    role="tab"
-                    aria-selected={on}
-                    onClick={() => select(i)}
-                    className={`relative overflow-hidden rounded-full border-[3px] border-[#111] px-5 py-2 text-[15px] font-extrabold outline-none transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-[#5B21B6]/40 ${
-                      on ? 'bg-[#111] text-white' : 'bg-white text-[#111] hover:bg-[#F3EFFF]'
-                    }`}
-                  >
-                    {on && autoOn && (
-                      <span key={`${i}-${active}`} aria-hidden="true" className="ks-prog absolute inset-0 origin-left bg-white/25" />
-                    )}
-                    <span className="relative">{p.tag}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <div className={scrollMode ? 'sticky top-6' : undefined}>
+              <div role="tablist" aria-label="Koombo for everyone" className="hidden flex-wrap gap-2.5 md:flex">
+                {PANELS.map((p, i) => {
+                  const on = i === active;
+                  return (
+                    <button
+                      key={p.kind}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => select(i)}
+                      className={`relative overflow-hidden rounded-full border-[3px] border-[#111] px-5 py-2 text-[15px] font-extrabold outline-none transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-[#5B21B6]/40 ${
+                        on ? 'bg-[#111] text-white' : 'bg-white text-[#111] hover:bg-[#F3EFFF]'
+                      }`}
+                    >
+                      {on && autoOn && (
+                        <span key={`${i}-${active}`} aria-hidden="true" className="ks-prog absolute inset-0 origin-left bg-white/25" />
+                      )}
+                      <span className="relative">{p.tag}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* ---------- PANELS ---------- */}
-            <div className="mt-4 flex flex-col gap-3 xl:flex-row xl:items-stretch">
-              {PANELS.map((p, i) => (
-                <Panel
-                  key={p.kind}
-                  p={p}
-                  index={i}
-                  active={i === active}
-                  run={sec.inView}
-                  reduce={reduce}
-                  hover={!scrollMode}
-                  onSelect={select}
-                  onClose={close}
-                />
-              ))}
+              {/* ---------- PANELS ---------- */}
+              <div className="mt-4 flex flex-col gap-3 xl:flex-row xl:items-stretch">
+                {PANELS.map((p, i) => (
+                  <Panel
+                    key={p.kind}
+                    p={p}
+                    index={i}
+                    active={i === active}
+                    run={sec.inView}
+                    reduce={reduce}
+                    hover={!scrollMode}
+                    onSelect={select}
+                    onClose={close}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
           </div>
         </Reveal>
       </div>

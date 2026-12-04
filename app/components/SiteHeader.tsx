@@ -69,9 +69,19 @@ export default function SiteHeader({
 
   // Lock body scroll when menu is open
   useEffect(() => {
-    if (isMenuOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = '';
-    return () => { document.body.style.overflow = ''; };
+    if (!isMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }, [isMenuOpen]);
 
   // Close profile dropdown on outside click / Escape
@@ -163,9 +173,12 @@ export default function SiteHeader({
             {/* RIGHT: Hamburger (Mobile) + CTAs (Desktop) */}
             <div className="flex items-center gap-3">
               <button
-                onClick={() => setIsMenuOpen(true)}
+                type="button"
+                onClick={() => setIsMenuOpen((open) => !open)}
                 className="lg:hidden p-3 -mr-2 rounded-full hover:bg-gray-100 active:scale-95 transition-all"
-                aria-label="Open menu"
+                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-navigation"
               >
                 <Menu size={24} className="text-[#101820]" strokeWidth={2} />
               </button>
@@ -321,89 +334,52 @@ export default function SiteHeader({
       {headerHost ? createPortal(fixedHeader, headerHost) : fixedHeader}
       <div aria-hidden="true" className="h-18 sm:h-20" />
 
-      {/* MOBILE SLIDE-OUT MENU DRAWER - Full width */}
-      {isMenuOpen && (
+      {/* The drawer is portaled to body so page overflow and stacking contexts cannot trap it. */}
+      {isMenuOpen && headerHost && createPortal(
         <>
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-[2px] z-110 lg:hidden animate-fadeIn" onClick={() => setIsMenuOpen(false)} />
-          <div className="fixed top-0 left-0 bottom-0 w-full bg-white z-120 lg:hidden shadow-2xl animate-slideIn overflow-y-auto" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
-            <div className="p-5 flex flex-col h-full">
-              {/* Drawer Header: same logo lockup as the main header */}
-              <div className="flex items-center justify-between mb-6">
-                <Link
-                  href="/"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="flex shrink-0 items-center gap-0.5"
-                  aria-label="Koombo home"
-                >
+          <div className="fixed inset-0 z-[110] bg-black/30 backdrop-blur-[2px] lg:hidden animate-fadeIn" onClick={() => setIsMenuOpen(false)} />
+          <div id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Mobile navigation" className="fixed inset-0 z-[120] overflow-y-auto bg-white shadow-2xl lg:hidden animate-menuOpen" style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+            <div className="flex min-h-full flex-col p-5">
+              <div className="mb-6 flex items-center justify-between">
+                <Link href="/" onClick={() => setIsMenuOpen(false)} className="flex shrink-0 items-center gap-0.5" aria-label="Koombo home">
                   <img src="/re.png" alt="" aria-hidden="true" className="h-9 w-auto shrink-0 object-contain sm:h-12" />
-                  <span className="kb-lufga -ml-0.5 whitespace-nowrap text-[48px] font-black leading-none tracking-[-0.05em] text-[#2B2D31] sm:text-[58px]">
-                    Koombo
-                  </span>
+                  <span className="kb-lufga -ml-0.5 whitespace-nowrap text-[48px] font-black leading-none tracking-[-0.05em] text-[#2B2D31] sm:text-[58px]">Koombo</span>
                 </Link>
-                <button onClick={() => setIsMenuOpen(false)} className="p-2 rounded-full hover:bg-gray-100 transition-colors" aria-label="Close menu">
-                  <X size={22} className="text-[#101820]" strokeWidth={2} />
-                </button>
+                <button type="button" onClick={() => setIsMenuOpen(false)} className="rounded-full p-2 transition-colors hover:bg-gray-100" aria-label="Close menu"><X size={22} className="text-[#101820]" strokeWidth={2} /></button>
               </div>
 
-              {/* Navigation Links */}
-              <nav className="space-y-1 flex-1">
+              <nav aria-label="Mobile navigation" className="flex-1 space-y-1">
                 {navLinks.map((link) => {
                   const Icon = link.icon;
                   const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
-                  return (
-                    <Link key={link.label} href={link.href} onClick={() => setIsMenuOpen(false)} className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-base transition-all ${isActive ? 'bg-[#6D28D9]/10 text-[#6D28D9] font-semibold' : 'text-[#101820] hover:bg-gray-50'}`}>
-                      <Icon size={20} strokeWidth={2} />
-                      <span>{link.label}</span>
-                    </Link>
-                  );
+                  return <Link key={link.label} href={link.href} onClick={() => setIsMenuOpen(false)} className={`flex items-center gap-3 rounded-xl px-4 py-3.5 text-base transition-all ${isActive ? 'bg-[#6D28D9]/10 font-semibold text-[#6D28D9]' : 'text-[#101820] hover:bg-gray-50'}`}><Icon size={20} strokeWidth={2} /><span>{link.label}</span></Link>;
                 })}
               </nav>
 
-              {/* Mobile CTAs */}
-              <div className="mt-6 pt-6 border-t border-gray-100 space-y-3">
-                <Link href="/seller" onClick={() => setIsMenuOpen(false)} className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl border border-gray-200 text-base font-semibold text-[#101820] hover:bg-gray-50 transition-all">
-                  <Store size={18} strokeWidth={2} />
-                  {ctaLabel}
-                </Link>
+              <div className="mt-6 space-y-3 border-t border-gray-100 pt-6">
+                <Link href="/seller" onClick={() => setIsMenuOpen(false)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-base font-semibold text-[#101820] transition-all hover:bg-gray-50"><Store size={18} strokeWidth={2} />{ctaLabel}</Link>
                 {isSignedIn() ? (
                   <div className="space-y-2 rounded-xl border border-gray-200 p-3">
                     <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0E8FA8] font-bold text-white">
-                        {profile.avatarUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={profile.avatarUrl} alt="" className="h-full w-full object-cover" />
-                        ) : profile.name ? profile.name.trim().charAt(0).toUpperCase() : <User size={20} fill="currentColor" strokeWidth={0} />}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-[#101820]">{profile.name || 'Your account'}</p>
-                        {profile.email && <p className="truncate text-xs text-gray-500">{profile.email}</p>}
-                      </div>
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0E8FA8] font-bold text-white">{profile.avatarUrl ? <img src={profile.avatarUrl} alt="" className="h-full w-full object-cover" /> : profile.name ? profile.name.trim().charAt(0).toUpperCase() : <User size={20} fill="currentColor" strokeWidth={0} />}</span>
+                      <div className="min-w-0"><p className="truncate text-sm font-bold text-[#101820]">{profile.name || 'Your account'}</p>{profile.email && <p className="truncate text-xs text-gray-500">{profile.email}</p>}</div>
                     </div>
-                    <button type="button" onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-base font-semibold text-red-600 transition-all hover:bg-red-50">
-                      <LogOut size={18} strokeWidth={2} />
-                      Sign out
-                    </button>
+                    <button type="button" onClick={signOut} className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-base font-semibold text-red-600 transition-all hover:bg-red-50"><LogOut size={18} strokeWidth={2} />Sign out</button>
                   </div>
-                ) : (
-                  <>
-                    <button type="button" onClick={() => { setIsMenuOpen(false); openAuthPopup('signup'); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-3 text-base font-bold text-white transition-all hover:bg-[#5B21B6]">
-                      <UserPlus size={18} strokeWidth={2} />
-                      Create account
-                    </button>
-                    <button type="button" onClick={() => { setIsMenuOpen(false); openAuthPopup('signin'); }} className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-base font-semibold text-[#101820] hover:bg-gray-50 transition-all">
-                      <LogIn size={18} strokeWidth={2} />
-                      Log in
-                    </button>
-                  </>
-                )}
+                ) : <>
+                  <button type="button" onClick={() => { setIsMenuOpen(false); openAuthPopup('signup'); }} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#6D28D9] px-4 py-3 text-base font-bold text-white transition-all hover:bg-[#5B21B6]"><UserPlus size={18} strokeWidth={2} />Create account</button>
+                  <button type="button" onClick={() => { setIsMenuOpen(false); openAuthPopup('signin'); }} className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-base font-semibold text-[#101820] transition-all hover:bg-gray-50"><LogIn size={18} strokeWidth={2} />Log in</button>
+                </>}
               </div>
             </div>
           </div>
-        </>
+        </>, headerHost,
       )}
 
       <style jsx global>{`
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes menuOpen { from { opacity: 0; transform: translateX(8%); } to { opacity: 1; transform: translateX(0); } }
+        .animate-menuOpen { animation: menuOpen 180ms ease-out both; }
 
         @media (prefers-reduced-motion: reduce) {
           *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
