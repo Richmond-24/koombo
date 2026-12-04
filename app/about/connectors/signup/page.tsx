@@ -1,3 +1,4 @@
+
 'use client';
 
 import { FormEvent, Suspense, useRef, useState } from 'react';
@@ -137,13 +138,13 @@ function ConnectorSignUpForm() {
     >
       <SiteHeader ctaLabel="Become a Vendor" demoHref="/watch-demo" />
 
-      <main className="relative flex min-h-svh flex-col overflow-hidden pt-30 lg:block">
-        {/* PHOTO: straight banner on mobile, slanted right edge on desktop only */}
-        <div className="relative h-44 w-full shrink-0 min-[400px]:h-52 sm:h-72 lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[58%] lg:[clip-path:polygon(0_0,100%_0,89%_100%,0_100%)]">
+      <main className="relative flex min-h-svh flex-col overflow-hidden pt-0 lg:block lg:pt-30">
+        {/* PHOTO: full-bleed under the header on mobile, slanted right edge on desktop only */}
+        <div className="relative h-80 w-full shrink-0 min-[400px]:h-96 sm:h-[28rem] lg:absolute lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[58%] lg:[clip-path:polygon(0_0,100%_0,89%_100%,0_100%)]">
           <img
             src={SIGNUP_IMAGE}
             alt="A connector checking her referral earnings on her phone"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-linear-to-t from-[#170D29]/40 via-transparent to-transparent" />
         </div>
