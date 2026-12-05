@@ -29,8 +29,8 @@ export default function SellerEntryPage() {
 	return (
 		<>
 			<SiteHeader />
-			{/* Mobile: no top padding, so the photo runs up under the fixed header. Desktop keeps the card layout. */}
-			<main className="relative min-h-dvh overflow-x-hidden bg-white pt-0 text-[#111111] lg:bg-[#F3EDFC] lg:px-6 lg:pb-8 lg:pt-32">
+			{/* Full-bleed on every screen size: the photo runs up under the fixed header. */}
+			<main className="relative min-h-dvh overflow-x-hidden bg-white pt-0 text-[#111111]">
 				<style>{`
         @keyframes k-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
         @keyframes k-sheet { from { opacity: 0; transform: translateY(70px); } to { opacity: 1; transform: none; } }
@@ -73,10 +73,10 @@ export default function SellerEntryPage() {
         }
       `}</style>
 
-				<div className="relative mx-auto flex min-h-dvh w-full max-w-6xl items-center 2xl:max-w-7xl lg:min-h-[calc(100dvh-160px)]">
-					<section className="flex min-h-dvh w-full flex-col overflow-hidden bg-white lg:grid lg:min-h-[calc(100dvh-160px)] lg:grid-cols-[1.05fr_1fr] lg:rounded-4xl lg:shadow-[0_30px_90px_-30px_rgba(53,16,111,.45)] lg:ring-1 lg:ring-[#35106F]/5">
-						{/* IMAGE PANEL (top on mobile, right on desktop). On mobile it is taller by the header height so it covers the top edge. */}
-						<div className="relative order-1 h-[calc(50dvh+104px)] min-h-[470px] max-h-[640px] overflow-hidden bg-[#35106F] sm:h-[calc(52dvh+108px)] sm:max-h-[700px] lg:order-2 lg:h-auto lg:max-h-none lg:min-h-0">
+				<div className="relative flex min-h-dvh w-full">
+					<section className="flex min-h-dvh w-full flex-col overflow-hidden bg-white lg:grid lg:min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+						{/* IMAGE PANEL (top on mobile, LEFT on desktop with a slanted right edge, full height). */}
+						<div className="relative order-1 h-[calc(50dvh+104px)] min-h-[470px] max-h-[640px] overflow-hidden bg-[#35106F] sm:h-[calc(52dvh+108px)] sm:max-h-[700px] lg:order-1 lg:h-auto lg:max-h-none lg:min-h-0 lg:[clip-path:polygon(0_0,100%_0,91%_100%,0_100%)]">
 							<img
 								src="/44.jpg"
 								alt="Koombo seller in their shop"
@@ -103,12 +103,12 @@ export default function SellerEntryPage() {
 
 							{/* connecting lines: desktop only (the WhatsApp and Telegram cards are hidden on mobile) */}
 							<svg aria-hidden className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
-								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M26 17 C 26 30, 50 26, 50 38" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
-								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M74 25 C 74 33, 50 30, 50 38" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
+								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M26 27 C 26 40, 50 36, 50 48" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
+								<path className="k-flow" vectorEffect="non-scaling-stroke" d="M74 35 C 74 43, 50 40, 50 48" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" />
 							</svg>
 
 							{/* WhatsApp (desktop only) */}
-							<div className="k-pop absolute left-[4%] top-[4%] hidden w-[48%] max-w-[220px] lg:block" style={{ animationDelay: '.7s' }}>
+							<div className="k-pop absolute left-[4%] top-[14%] hidden w-[48%] max-w-[220px] lg:block" style={{ animationDelay: '.7s' }}>
 								<div className="k-float flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xl">
 									<span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#25D366]">
 										<WhatsAppIcon />
@@ -122,7 +122,7 @@ export default function SellerEntryPage() {
 							</div>
 
 							{/* Telegram (desktop only) */}
-							<div className="k-pop absolute right-[4%] top-[13%] hidden w-[48%] max-w-[220px] lg:block" style={{ animationDelay: '.9s' }}>
+							<div className="k-pop absolute right-[10%] top-[23%] hidden w-[48%] max-w-[220px] lg:block" style={{ animationDelay: '.9s' }}>
 								<div className="k-float flex items-center gap-3 rounded-2xl bg-white p-3 shadow-xl [animation-delay:-2.5s]">
 									<span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#229ED9]">
 										<span className="k-notif grid place-items-center"><TelegramIcon /></span>
@@ -136,7 +136,7 @@ export default function SellerEntryPage() {
 							</div>
 
 							{/* Shuri AI listing card */}
-							<div className="k-pop absolute left-1/2 top-[150px] w-[88%] max-w-[330px] -translate-x-1/2 sm:top-[156px] lg:top-[38%] lg:w-[86%]" style={{ animationDelay: '1.1s' }}>
+							<div className="k-pop absolute left-1/2 top-[150px] w-[88%] max-w-[330px] -translate-x-1/2 sm:top-[156px] lg:top-[48%] lg:w-[86%]" style={{ animationDelay: '1.1s' }}>
 								<div className="rounded-3xl border border-white/60 bg-white/95 p-3.5 shadow-2xl backdrop-blur sm:p-4">
 									<div className="flex items-center gap-3">
 										<span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#5420A8] text-xs font-black text-white">AI</span>
@@ -164,13 +164,13 @@ export default function SellerEntryPage() {
 								</div>
 							</div>
 
-							<p className="k-rise absolute bottom-12 left-5 right-5 text-lg font-extrabold leading-tight text-white sm:text-2xl lg:bottom-9 lg:left-9 lg:right-9 lg:text-2xl xl:text-3xl" style={{ animationDelay: '1.2s' }}>
+							<p className="k-rise absolute bottom-12 left-5 right-5 text-lg font-extrabold leading-tight text-white sm:text-2xl lg:bottom-9 lg:left-9 lg:right-[14%] lg:text-2xl xl:text-3xl" style={{ animationDelay: '1.2s' }}>
 								Turn your products into a thriving online business.
 							</p>
 						</div>
 
-						{/* CONTENT (bottom sheet on mobile, left column on desktop) */}
-						<div className="k-sheet relative z-10 order-2 -mt-7 flex flex-1 flex-col justify-center rounded-t-4xl bg-white px-5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-5 shadow-[0_-20px_50px_-20px_rgba(53,16,111,.35)] sm:px-10 lg:order-1 lg:mt-0 lg:rounded-none lg:px-10 lg:py-12 lg:shadow-none xl:px-14">
+						{/* CONTENT (bottom sheet on mobile, RIGHT column on desktop, padded below the fixed header) */}
+						<div className="k-sheet relative z-10 order-2 -mt-7 flex flex-1 flex-col justify-center rounded-t-4xl bg-white px-5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-5 shadow-[0_-20px_50px_-20px_rgba(53,16,111,.35)] sm:px-10 lg:order-2 lg:mt-0 lg:rounded-none lg:px-10 lg:pb-12 lg:pt-32 lg:shadow-none xl:px-14">
 							<span aria-hidden className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-[#35106F]/15 lg:hidden" />
 
 							<Link

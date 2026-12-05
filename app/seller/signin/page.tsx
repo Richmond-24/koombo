@@ -15,7 +15,9 @@ import { getSellerAppUrl } from '../../../lib/seller-app-url';
 
 const API_BASE = getApiBaseUrl();
 const CREATE_ACCOUNT_HREF = '/seller/setup'; // Canonical seller account-creation route
-const PHOTO = 'https://images.unsplash.com/photo-1546213290-e1b492ab3eee?auto=format&fit=crop&w=1400&q=80';
+// Local photo: put your image at public/seller-signin.jpg. Until it exists, the original photo below is shown.
+const PHOTO = '/seller-signin.jpg';
+const FALLBACK_PHOTO = 'https://images.unsplash.com/photo-1546213290-e1b492ab3eee?auto=format&fit=crop&w=1400&q=80';
 
 /* 16px text on phones stops iOS from zooming the page when a field is focused. */
 const inputClass =
@@ -116,8 +118,9 @@ export default function SellerSignInPage() {
   return (
     <>
       <SiteHeader />
-      {/* Phones: no top padding or side gutters, so the photo runs to the very top edge under the fixed header. */}
-      <main className="ks flex min-h-[100dvh] flex-col bg-white px-0 pb-0 pt-0 text-[#1E1033] sm:bg-[#F3EDFC] sm:px-6 sm:pb-8 sm:pt-[112px] lg:items-center lg:justify-center lg:pb-10">
+      {/* Phones: no top padding or side gutters, so the photo runs to the very top edge under the fixed header.
+          Desktop (lg+): full-bleed, the photo covers the left side under the header with a slanted right edge. */}
+      <main className="ks flex min-h-[100dvh] flex-col bg-white px-0 pb-0 pt-0 text-[#1E1033] sm:bg-[#F3EDFC] sm:px-6 sm:pb-8 sm:pt-[112px] lg:bg-white lg:px-0 lg:pb-0 lg:pt-0">
         <style jsx global>{`
           .ks, .ks input, .ks button { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
           @keyframes ks-rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
@@ -125,18 +128,23 @@ export default function SellerSignInPage() {
           @media (prefers-reduced-motion: reduce) { .ks-rise { animation: none; } }
         `}</style>
 
-        <div className="ks-rise mx-auto flex w-full max-w-[1080px] flex-1 flex-col overflow-hidden bg-white sm:flex-none sm:rounded-[32px] sm:shadow-[0_30px_80px_-40px_rgba(53,16,111,.55)] sm:ring-1 sm:ring-[#5B21B6]/10 lg:min-h-[620px] lg:flex-row">
-          {/* PHOTO PANEL: on phones it is taller by the header height (88px) so it covers the top of the page */}
-          <aside className="relative h-[calc(88px+12rem)] shrink-0 overflow-hidden bg-[#35106F] min-[400px]:h-[calc(88px+13rem)] sm:h-64 [@media(max-height:500px)]:h-[calc(88px+6rem)] sm:[@media(max-height:500px)]:h-40 lg:h-auto lg:w-[46%]">
+        <div className="ks-rise mx-auto flex w-full max-w-[1080px] flex-1 flex-col overflow-hidden bg-white sm:flex-none sm:rounded-[32px] sm:shadow-[0_30px_80px_-40px_rgba(53,16,111,.55)] sm:ring-1 sm:ring-[#5B21B6]/10 lg:min-h-[620px] lg:max-w-none lg:flex-1 lg:flex-row lg:rounded-none lg:shadow-none lg:ring-0">
+          {/* PHOTO PANEL: on phones it is taller by the header height (88px) so it covers the top of the page.
+              On desktop it fills the left side full height with a slanted right edge. */}
+          <aside className="relative h-[calc(88px+12rem)] shrink-0 overflow-hidden bg-[#35106F] min-[400px]:h-[calc(88px+13rem)] sm:h-64 [@media(max-height:500px)]:h-[calc(88px+6rem)] sm:[@media(max-height:500px)]:h-40 lg:h-auto lg:w-[50%] lg:[clip-path:polygon(0_0,100%_0,91%_100%,0_100%)]">
             <img
               src={PHOTO}
-              alt="A shopper browsing clothes on a rail inside a boutique"
+              alt="A shopper browsing products on her phone"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (img.src !== FALLBACK_PHOTO) img.src = FALLBACK_PHOTO;
+              }}
               className="absolute inset-0 h-full w-full object-cover object-[center_30%]"
             />
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(53,16,111,.6)_0%,rgba(53,16,111,.25)_45%,rgba(30,16,51,.85)_100%)]" />
 
-            {/* Top bar sits just below the fixed site header on phones; the header already shows the logo there */}
-            <div className="absolute inset-x-0 top-[92px] flex items-center justify-end gap-3 p-4 sm:top-0 sm:justify-between sm:p-6">
+            {/* Top bar sits just below the fixed site header on phones and desktop; the header already shows the logo there */}
+            <div className="absolute inset-x-0 top-[92px] flex items-center justify-end gap-3 p-4 sm:top-0 sm:justify-between sm:p-6 lg:top-[88px] lg:px-9">
               <Link href="/" className="hidden text-2xl font-bold tracking-tight text-white sm:block">
                 koombo<span className="text-[#C4B5FD]">.</span>
               </Link>
@@ -148,8 +156,8 @@ export default function SellerSignInPage() {
               </Link>
             </div>
 
-            {/* Headline on the photo: phones get a short one, desktop gets the full block */}
-            <div className="absolute inset-x-0 bottom-0 p-4 pb-9 text-white sm:p-6 sm:pb-10 lg:p-9 lg:pb-9">
+            {/* Headline on the photo: phones get a short one, desktop gets the full block (extra right padding clears the slant) */}
+            <div className="absolute inset-x-0 bottom-0 p-4 pb-9 text-white sm:p-6 sm:pb-10 lg:p-9 lg:pb-9 lg:pr-[14%]">
               <p className="max-w-[16rem] text-[22px] font-semibold leading-[1.12] tracking-[-0.025em] sm:max-w-xs sm:text-[26px] lg:text-[36px] lg:leading-[1.08]">
                 Your shop is waiting for you.
               </p>
@@ -159,8 +167,8 @@ export default function SellerSignInPage() {
             </div>
           </aside>
 
-          {/* FORM PANEL: overlaps the photo like a bottom sheet on small screens */}
-          <section className="relative -mt-6 flex flex-1 flex-col rounded-t-[26px] bg-white px-5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-7 sm:-mt-7 sm:rounded-t-[30px] sm:px-10 sm:pb-10 sm:pt-9 lg:mt-0 lg:items-center lg:justify-center lg:rounded-none lg:px-14 lg:py-12">
+          {/* FORM PANEL: overlaps the photo like a bottom sheet on small screens; on desktop it is the right column, padded below the fixed header */}
+          <section className="relative -mt-6 flex flex-1 flex-col rounded-t-[26px] bg-white px-5 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.25rem))] pt-7 sm:-mt-7 sm:rounded-t-[30px] sm:px-10 sm:pb-10 sm:pt-9 lg:mt-0 lg:items-center lg:justify-center lg:rounded-none lg:px-14 lg:pb-12 lg:pt-32">
             <div className="mx-auto w-full max-w-[420px]">
               <h1 className="text-[28px] font-semibold leading-tight tracking-[-0.03em] sm:text-[32px]">Welcome back</h1>
               <p className="mt-1.5 text-[15px] leading-6 text-stone-600">Sign in to manage your shop and listings.</p>

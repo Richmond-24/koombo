@@ -9,6 +9,7 @@ import KoomboConnector from './components/KoomboConnector'
 import Display from './components/Display'
 import Footer from './components/Footer'
 import { defaultDescription, siteName, siteUrl } from '../lib/site'
+import Add from './components/Add'
 
 export const metadata: Metadata = {
   title: `${siteName} | Discover products & trusted sellers`,
@@ -33,6 +34,7 @@ export default function Home() {
       <PartnerPage />
       <FeaturedSection />
       <Banner />
+      <Add />
       <KoomboRider />
       <KoomboConnector />
       <Faq />

@@ -7,6 +7,7 @@ import { getSellerAppUrl } from "../../../lib/seller-app-url";
 import { GOOGLE_CLIENT_ID } from "../../../lib/auth-config";
 import SiteHeader from "../SiteHeader";
 import { connectSellerTelegram, createConnectNonce, fetchTelegramConfig, openTelegramDeepLink, pollTelegramConnect } from "../../../lib/telegram-connect";
+import { markAuthCompleted } from '../../../lib/auth-popup';
 
 /* ============ CONFIG (royal purple: #5B21B6 / hover #4C1D95 / dark #24133F) ============ */
 const API_BASE_URL = (
@@ -884,7 +885,14 @@ export default function TelegramListPage() {
                           <input id="seller-name" autoComplete="name" value={formData.fullName} onChange={(e) => updateField("fullName", e.target.value)} className={inputClass} placeholder="Your full name" />
                         </Field>
                         <Field id="seller-shop" label="Shop name" icon={<Icons.Store />} valid={formData.businessName.trim().length >= 2}>
-                          <input id="seller-shop" autoComplete="organization" value={formData.businessName} onChange={(e) => updateField("businessName", e.target.value)} className={inputClass} placeholder="Your business name" />
+                          <input
+                            id="seller-shop"
+                            autoComplete="organization"
+                            value={formData.businessName}
+                            onChange={(e) => updateField("businessName", e.target.value)}
+                            className={inputClass}
+                            placeholder="Your shop name"
+                          />
                         </Field>
                       </>
                     )}
@@ -989,165 +997,17 @@ export default function TelegramListPage() {
                                 placeholder="you@example.com"
                               />
                             </Field>
-
-                            <Field id="seller-password" label="Password" icon={<Icons.Shield />}>
-                              <input
-                                id="seller-password"
-                                type={showPassword ? "text" : "password"}
-                                autoComplete="new-password"
-                                value={formData.password}
-                                onChange={(e) => updateField("password", e.target.value)}
-                                className={inputClass}
-                                placeholder="At least 8 characters"
-                              />
-                              <button
-                                type="button"
-                               
-                                aria-pressed={showPassword}
-                                className="absolute right-1.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:text-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5B21B6]"
-                              >
-                                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                              </button>
-                            </Field>
-
-                            {formData.password && (
-                              <div className="-mt-2">
-                                <div className="flex gap-1.5" aria-hidden>
-                                  {[1, 2, 3, 4].map((n) => (
-                                    <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= passwordScore ? passwordColor : "bg-slate-200"}`} />
-                                  ))}
-                                </div>
-                                <p className="mt-1.5 text-xs font-semibold text-slate-500">Password strength: {passwordLabel}</p>
-                              </div>
-                            )}
-
-                            <Field id="seller-confirm-password" label="Confirm password" icon={<Icons.Shield />} valid={confirmPassword.length >= 8 && confirmPassword === formData.password}>
-                              <input
-                                id="seller-confirm-password"
-                                type={showPassword ? "text" : "password"}
-                                autoComplete="new-password"
-                                value={confirmPassword}
-                                onChange={(e) => setConfirmPassword(e.target.value)}
-                                className={inputClass}
-                                placeholder="Repeat your password"
-                              />
-                            </Field>
                           </>
                         )}
                       </>
                     )}
-
-                    {error && (
-                      <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>
-                    )}
-
-                    {/* Actions: Continue is the big target, Back stays small */}
-                    <div className="flex items-center gap-3 pt-2">
-                      <button
-                        type="button"
-                        onClick={goBack}
-                        disabled={subStep === 1}
-                        className="h-12 shrink-0 rounded-xl border-2 border-[#E4DFF0] bg-white px-5 text-sm font-bold text-slate-700 transition-colors hover:border-[#C9BEE8] disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:px-7 sm:text-base"
-                      >
-                        Back
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleSubStepNext}
-                        disabled={isSubmitting}
-                        className={`${primaryBtn} h-12 flex-1 text-base focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#5B21B6]/30 disabled:opacity-60 sm:h-14 sm:text-lg`}
-                      >
-                        {isSubmitting ? (<><Spinner /> Creating account…</>) : subStep === TOTAL_STEPS ? "Create account" : "Continue"}
-                      </button>
-                    </div>
                   </div>
                 </div>
+
               </div>
             </div>
           </section>
         </main>
-      )}
-
-      {/* LANDING */}
-      {!showIntro && step === 0 && (
-        <div className="pt-19">
-
-          <BrandMarquee />
-
-          <PaymentMarquee />
-
-          <Onboarding/>
-
-          <section className="bg-[#F3EFFF] py-16 sm:py-20 lg:py-28 overflow-hidden">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-20 items-center">
-              <FadeIn from="left">
-                <p className="text-xs sm:text-sm font-extrabold uppercase tracking-[.25em] text-[#5B21B6]">Meet RIRI.ai</p>
-                <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-.04em] leading-[1.02]" style={{ fontFamily: "'DM Sans', sans-serif" }}>Your AI<br />selling assistant.</h2>
-                <p className="mt-5 text-lg text-slate-500 leading-relaxed max-w-xl">No complicated listing forms. Send your product and let RIRI help transform it into a professional Koombo listing.</p>
-                <button type="button" onClick={handleStart} className={`${primaryBtn} mt-7 px-6 py-4`}>Become a seller <Icons.ArrowUpRight /></button>
-              </FadeIn>
-
-              <FadeIn from="right" delay={150}>
-                <div className="rounded-[28px] border border-violet-200 bg-white p-5 shadow-[0_25px_65px_-35px_rgba(91,33,182,0.4)] sm:p-7">
-                  <div className="mb-5 flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-100 text-[#5B21B6]">
-                      <Icons.User />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600">Seller</p>
-                      <h3 className="text-xl font-extrabold text-slate-900">Seller workspace</h3>
-                    </div>
-                  </div>
-                  <p className="text-sm leading-relaxed text-slate-600">Create your seller account once and continue straight to your dashboard and product listings.</p>
-                  <button type="button" onClick={handleStart} className="mt-5 w-full rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-bold text-white transition hover:bg-slate-800">Create seller account</button>
-                </div>
-              </FadeIn>
-            </div>
-          </section>
-
-          <section className="bg-white py-16 sm:py-20 lg:py-28">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-              <FadeIn className="text-center">
-                <p className="text-xs font-extrabold uppercase tracking-[.25em] text-[#5B21B6]">Simple setup</p>
-                <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">Start selling in a few steps.</h2>
-              </FadeIn>
-              <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[
-                  { n: "01", t: "Create your seller profile", d: "Tell us who you are and what you sell.", I: Icons.User },
-                  { n: "02", t: "Connect your channel", d: "Connect Telegram and continue your seller workflow.", I: Icons.Message },
-                  { n: "03", t: "Send your product", d: "Share a product photo, video and simple description.", I: Icons.Camera },
-                  { n: "04", t: "Go live", d: "RIRI helps prepare your listing for Koombo.", I: Icons.Store },
-                ].map((it, i) => (
-                  <FadeIn key={it.n} delay={i * 100}>
-                    <div className="h-full rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 hover:-translate-y-1.5 hover:border-[#5B21B6]/30 hover:shadow-xl hover:shadow-slate-200/40 transition-all">
-                      <div className="flex items-center justify-between">
-                        <div className="w-12 h-12 rounded-2xl bg-[#F3EFFF] text-[#5B21B6] flex items-center justify-center"><it.I /></div>
-                        <span className="text-sm font-extrabold text-slate-300">{it.n}</span>
-                      </div>
-                      <h3 className="mt-6 text-lg font-extrabold">{it.t}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-500">{it.d}</p>
-                    </div>
-                  </FadeIn>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="relative overflow-hidden bg-[#5B21B6] py-16 sm:py-20 lg:py-24">
-            <div className="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-white/10" />
-            <div className="absolute -left-20 -bottom-28 w-80 h-80 rounded-full bg-black/10" />
-            <div className="relative max-w-4xl mx-auto px-4 sm:px-6 text-center">
-              <FadeIn>
-                <p className="text-sm font-bold uppercase tracking-[.25em] text-white/70">Your next sale starts here</p>
-                <h2 className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>Ready to turn your hustle into income?</h2>
-                <p className="mt-5 text-lg text-white/75 max-w-2xl mx-auto">Create your seller profile and start building your presence on Koombo.</p>
-                <button type="button" onClick={handleStart} className="mt-8 inline-flex items-center gap-2 bg-white text-[#5B21B6] hover:bg-[#F3EFFF] px-7 sm:px-9 py-4 sm:py-5 rounded-2xl font-extrabold shadow-lg transition hover:-translate-y-0.5">
-                  Create your seller profile <Icons.ArrowUpRight />
-                </button>
-              </FadeIn>
-            </div>
-          </section>
-        </div>
       )}
     </div>
   );

@@ -327,7 +327,7 @@ function Money({ value, reduce }: { value: number; reduce: boolean }) {
 }
 
 const HARD_BTN =
-  'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border-[3px] border-[#111] px-5 text-sm font-extrabold sm:h-12 sm:px-6 sm:text-[15px] text-[#111] shadow-[4px_4px_0_#111] outline-none transition-all duration-200 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#111] focus-visible:ring-4 focus-visible:ring-[#5B21B6]/40 active:translate-x-[4px] active:translate-y-[4px] active:shadow-none';
+  'inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border-[3px] border-[#111] px-5 text-sm font-bold sm:h-12 sm:px-6 sm:text-[15px] text-[#111] shadow-[4px_4px_0_#111] outline-none transition-all duration-200 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#111] focus-visible:ring-4 focus-visible:ring-[#5B21B6]/40 active:translate-x-[4px] active:translate-y-[4px] active:shadow-none';
 
 /* ------------------------------------------------------------------ */
 /* Demos                                                               */
@@ -724,10 +724,10 @@ function PanelText({
       <span className="hidden xl:block">
         <p.Icon className="h-16 w-16" />
       </span>
-      <h3 className="mt-5 hidden text-[48px] font-extrabold leading-[1.05] tracking-[-0.03em] text-[#111] xl:block">
+      <h3 className="kb-card-title mt-5 hidden text-[40px] font-semibold leading-[1.05] tracking-[-0.03em] text-[#111] xl:block">
         {p.tag}
       </h3>
-      <p className="text-[19px] font-extrabold leading-[1.2] tracking-[-0.015em] text-[#111] sm:text-[26px] xl:mt-4 xl:text-[22px]">
+      <p className="kb-card-head text-[18px] font-semibold leading-[1.25] tracking-[-0.01em] text-[#111] sm:text-[24px] xl:mt-4 xl:text-[21px]">
         {p.headline}
       </p>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-[#111]/75 sm:text-base">{p.text}</p>
@@ -888,7 +888,7 @@ function Panel({
         className="flex w-full items-center gap-3 p-4 text-left outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#5B21B6]/40 sm:p-5 md:hidden"
       >
         <p.Icon className="h-9 w-9 shrink-0 sm:h-11 sm:w-11" />
-        <span className="min-w-0 flex-1 text-[19px] font-extrabold leading-tight tracking-[-0.02em] text-[#111] sm:text-[24px]">
+        <span className="kb-card-title min-w-0 flex-1 text-[18px] font-semibold leading-tight tracking-[-0.01em] text-[#111] sm:text-[22px]">
           {p.tag}
         </span>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] border-[#111] bg-white text-[#111] sm:h-10 sm:w-10">
@@ -905,7 +905,7 @@ function Panel({
       >
         <p.Icon className="h-14 w-14" />
         <span
-          className="rotate-180 text-[40px] font-extrabold leading-none tracking-[-0.03em] [writing-mode:vertical-rl]"
+          className="kb-card-title rotate-180 text-[36px] font-semibold leading-none tracking-[-0.03em] [writing-mode:vertical-rl]"
           style={{ color: p.strip }}
         >
           {p.tag}
@@ -1040,6 +1040,15 @@ export default function KoomboStart() {
         }
         #koombo-start .kb-h span{font-size:inherit!important;line-height:inherit!important;letter-spacing:-0.02em!important}
 
+        /* Gap between the badge and the heading: set here with !important so global resets can't zero it */
+        #koombo-start .kb-badge-row{display:block;margin:0!important}
+        #koombo-start .kb-head-gap{margin-top:clamp(28px,4.5vw,48px)!important;padding-top:0!important}
+
+        /* Lighter weights (also forced, for the same reason) */
+        #koombo-start .kb-h{font-weight:500!important}
+        #koombo-start .kb-card-title{font-weight:600!important}
+        #koombo-start .kb-card-head{font-weight:600!important}
+
         @keyframes kb-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.9);opacity:0}}
         @keyframes kb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
         @keyframes kb-pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
@@ -1081,9 +1090,9 @@ export default function KoomboStart() {
         {/* ---------- HEADER ---------- */}
         <div ref={head.ref} className="max-w-5xl">
           {/* Badge sits in its own block row so it can never collide with the heading below */}
-          <div className="block">
+          <div className="kb-badge-row">
             <span
-              className={`inline-flex max-w-full items-center gap-2 rounded-full border-[3px] border-[#111] bg-[#E4DAFB] px-3.5 py-1.5 text-xs font-extrabold text-[#111] transition-all duration-700 sm:px-4 sm:text-sm ease-[cubic-bezier(.16,1,.3,1)] ${
+              className={`inline-flex max-w-full items-center gap-2 rounded-full border-[3px] border-[#111] bg-[#E4DAFB] px-3.5 py-1.5 text-xs font-bold text-[#111] transition-all duration-700 sm:px-4 sm:text-sm ease-[cubic-bezier(.16,1,.3,1)] ${
                 head.inView ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
               }`}
             >
@@ -1094,7 +1103,7 @@ export default function KoomboStart() {
 
           <h2
             aria-label="Shop from a live feed of real products, not photos that lie."
-            className="kb-h mt-14 max-w-3xl text-balance font-semibold text-[#111] sm:mt-16 md:mt-20 md:max-w-5xl"
+            className="kb-h kb-head-gap max-w-3xl text-balance font-medium text-[#111] md:max-w-5xl"
             style={{ fontFamily: FONT }}
           >
             <SplitHeading segments={HEAD} run={head.inView || reduce} />
@@ -1138,7 +1147,7 @@ export default function KoomboStart() {
                       role="tab"
                       aria-selected={on}
                       onClick={() => select(i)}
-                      className={`relative overflow-hidden rounded-full border-[3px] border-[#111] px-5 py-2 text-[15px] font-extrabold outline-none transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-[#5B21B6]/40 ${
+                      className={`relative overflow-hidden rounded-full border-[3px] border-[#111] px-5 py-2 text-[15px] font-bold outline-none transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-[#5B21B6]/40 ${
                         on ? 'bg-[#111] text-white' : 'bg-white text-[#111] hover:bg-[#F3EFFF]'
                       }`}
                     >

@@ -6,6 +6,7 @@ import { CookieConsentProvider } from './components/cookies/CookieConsentProvide
 import CookieConsentBanner from './components/cookies/CookieConsentBanner'
 import CookiePreferencesModal from './components/cookies/CookiePreferencesModal'
 import AuthPopupProvider from './components/AuthPopupProvider'
+import SellerFlyerPopup from './components/SellerFlyerPopup'
 import { defaultDescription, defaultKeywords, siteName, siteUrl } from '../lib/site'
 import './globals.css'
 
@@ -204,6 +205,8 @@ export default function RootLayout({
           <ScrollReveal />
 
           {children}
+
+          <SellerFlyerPopup />
 
           <AuthPopupProvider />
 
